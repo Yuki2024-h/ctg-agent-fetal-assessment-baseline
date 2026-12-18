@@ -1,0 +1,19 @@
+{
+  "mode": "a",
+  "n": 400,
+  "task2_dice": {
+    "baseline": 0.9656496798562988,
+    "accel": 0.7522485037390048,
+    "decel": 0.579588696714692,
+    "macro": 0.7658289601033319
+  },
+  "task3_native": {
+    "auroc": 0.956375,
+    "f1": 0.848484848482511,
+    "mcc_norm": 0.868867193436647
+  },
+  "report_conclusion_acc": 0.8625,
+  "evidence_f1_mean": 0.8534039602550496,
+  "evidence_f1_pooled": 0.8463188404746337,
+  "abstain_rate_at_0.95": null
+}

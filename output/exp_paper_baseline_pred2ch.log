@@ -1,0 +1,9 @@
+D:\anaconda33\envs\rag_env\lib\site-packages\numpy\lib\nanfunctions.py:1217: RuntimeWarning: All-NaN slice encountered
+  return function_base._ureduce(a, func=_nanmedian, keepdims=keepdims,
+[40/208]
+[80/208]
+[120/208]
+[160/208]
+[200/208]
+600s 中值(现状): RMSE 3.89 bpm, MAE 2.57 bpm
+论文掩码法(预测标签): RMSE 3.80 bpm, MAE 2.29 bpm

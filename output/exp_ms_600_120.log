@@ -1,0 +1,7 @@
+[100/400]
+[200/400]
+[300/400]
+[400/400]
+
+=== ckpt=task2_train_output/1215-多尺度基线/task2_ms_600_120/best (3).pt scales=[600, 120], n=400 ===
+dice_b 0.959  dice_a 0.671  dice_d 0.530  macro 0.720  evF1 0.821
