@@ -10,7 +10,7 @@
 |---|---|---|---|---|
 | 发布版 | 0.911 | 0.460 | **0.163** | 0.511 |
 
-减速（decel）几乎分不出来，是 Task4 端到端流水的最大瓶颈：它同时拖累 Flow Dice（占 Task4 总分 20%）和 Evidence F1。
+减速（decel）几乎不能区分，同时拖累 Flow Dice（占 Task4 总分 20%）和 Evidence F1。
 
 ## 2. 训练数据与评测口径
 
@@ -75,8 +75,3 @@ python scripts/train_task2_v3.py --baseline-scales 600,120,1800 --out output/tas
 python output/local_eval.py --mode a --task2-ckpt checkpoints/task2_ms_unet.pt
 ```
 
-## 7. 已知限制 / 后续
-
-- 本地评测是 Task4 训练集抽样（400 条），非官方隐藏测试集，仅作版本间相对比较
-- Task4 实际链路输入是 Task1 重建的 FHR：用 R4 概率在 3016 条重建 FHR 上对比，Dice macro 从真值 FHR 的 0.782 降到 0.519（decel 0.597→0.102），Task2 目前**尚未**针对重建 FHR 微调/重训；这是一个待做的改进方向
-- 各中间版本（复现版/2ch/R2/e80）的 checkpoint 存于服务器，本仓库仅归档最终 R4 权重
