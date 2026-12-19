@@ -1,0 +1,153 @@
+{
+  "protocol": "internal overlap-grouped holdout, not Codabench",
+  "manifest_sha256": "98937032172593ddea2af0472a014dc894d6a478e35c3384499945ec96d57a1f",
+  "training_rows": 26294,
+  "features": 213,
+  "uses_task2": false,
+  "split_seed": 18457,
+  "model_seeds": [
+    41,
+    73
+  ],
+  "environment": {
+    "python": "3.11.14",
+    "numpy": "2.4.4",
+    "scipy": "1.17.0",
+    "torch": "2.7.1+cpu",
+    "device": "cpu",
+    "threads": 4
+  },
+  "partitions": {
+    "fit": {
+      "rows": 18404,
+      "groups": 9202,
+      "positives": 9644
+    },
+    "calibration": {
+      "rows": 2630,
+      "groups": 1315,
+      "positives": 1344
+    },
+    "holdout": {
+      "rows": 5260,
+      "groups": 2630,
+      "positives": 2708
+    }
+  },
+  "blend": {
+    "trees": 0.49603115710022316,
+    "temporal": 0.2810376329244697,
+    "patch": 0.13244530393036583,
+    "intercept": -0.08764690185671611
+  },
+  "log_odds_shift": -0.05,
+  "holdout": {
+    "control_single_unpaired_temporal": {
+      "auroc": 0.8029514893754949,
+      "f1": 0.722339811429671,
+      "normalized_mcc": 0.7268863702345678,
+      "brier": 0.18804261897316862,
+      "tp": 1877,
+      "tn": 1940,
+      "fp": 612,
+      "fn": 831
+    },
+    "single_paired_temporal": {
+      "auroc": 0.8066830313525928,
+      "f1": 0.7248925361469324,
+      "normalized_mcc": 0.734484442903232,
+      "brier": 0.18051796790805127,
+      "tp": 1855,
+      "tn": 1997,
+      "fp": 555,
+      "fn": 853
+    },
+    "combined_without_patch": {
+      "auroc": 0.8268789098132551,
+      "f1": 0.7455238095238095,
+      "normalized_mcc": 0.7467504293496473,
+      "brier": 0.16819148917869817,
+      "tp": 1957,
+      "tn": 1967,
+      "fp": 585,
+      "fn": 751
+    },
+    "branches_two_seeds": {
+      "trees": {
+        "auroc": 0.8236695927080102,
+        "f1": 0.7430906967691708,
+        "normalized_mcc": 0.751014052721915,
+        "brier": 0.16915740533622198,
+        "tp": 1909,
+        "tn": 2031,
+        "fp": 521,
+        "fn": 799
+      },
+      "temporal": {
+        "auroc": 0.817471627084269,
+        "f1": 0.7349467570183931,
+        "normalized_mcc": 0.7413379024166696,
+        "brier": 0.17480067996420717,
+        "tp": 1898,
+        "tn": 1993,
+        "fp": 559,
+        "fn": 810
+      },
+      "patch": {
+        "auroc": 0.8045089031454462,
+        "f1": 0.7334972574238698,
+        "normalized_mcc": 0.7325628468215167,
+        "brier": 0.19151130938294586,
+        "tp": 1939,
+        "tn": 1912,
+        "fp": 640,
+        "fn": 769
+      }
+    },
+    "combined_without_offset": {
+      "auroc": 0.827890512495196,
+      "f1": 0.7429805615550756,
+      "normalized_mcc": 0.753736578787918,
+      "brier": 0.16728541290353693,
+      "tp": 1892,
+      "tn": 2059,
+      "fp": 493,
+      "fn": 816
+    },
+    "combined": {
+      "auroc": 0.827890512495196,
+      "f1": 0.7397260273972602,
+      "normalized_mcc": 0.7542392708514538,
+      "brier": 0.16743308310609778,
+      "tp": 1863,
+      "tn": 2086,
+      "fp": 466,
+      "fn": 845
+    },
+    "group_bootstrap_95pct_500": {
+      "auroc": [
+        0.8155994974452508,
+        0.8423257287506898
+      ],
+      "f1": [
+        0.7244919264432795,
+        0.7547773627316862
+      ],
+      "normalized_mcc": [
+        0.7414294835426876,
+        0.767575808075197
+      ],
+      "brier": [
+        0.15998288366964786,
+        0.1736353109780422
+      ]
+    },
+    "calibration_auroc": {
+      "trees": 0.838841368584759,
+      "temporal": 0.8353120602829001,
+      "patch": 0.8246327205065541
+    }
+  },
+  "evaluation_checkpoint_sha256": "18db3a85e09d6b92c223b880170452cd23b6943bd9f6fcdf9708051286dfc4f3",
+  "full_refit_checkpoint_sha256": "52f3e58f3097d5be66a8a9d537f049b156912025b9f3547eb6015b0f0fa27ef3"
+}

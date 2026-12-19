@@ -1,5 +1,13 @@
 # Model Card
 
+## Standalone Task 3 on this branch
+
+The default Task 3 runner uses `checkpoints/task3_multiscale.pt` and a single
+20-minute FHR signal. The [method and evaluation notes](task3/README.md)
+document its training data, overlap-based split, calibration and limitations.
+The upstream descriptions below apply to `--task3-model baseline` and the
+unchanged Task 4 agent. This competition model is for research use only.
+
 ## Intended use
 
 This package is the executable reference baseline for four CTG challenge tracks. It includes three signal-processing tools and a local Qwen agent that routes English requests, calls the tools, and prepares structured reports. The Task4 rule controller is retained as a comparison option.

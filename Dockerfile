@@ -4,6 +4,7 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY ctg_baseline ./ctg_baseline
+COPY task3 ./task3
 COPY checkpoints ./checkpoints
 COPY models ./models
 

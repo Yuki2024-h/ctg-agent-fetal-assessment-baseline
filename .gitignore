@@ -5,3 +5,4 @@ output/
 *.log
 runs/
 models/qwen/
+.pytest_cache/

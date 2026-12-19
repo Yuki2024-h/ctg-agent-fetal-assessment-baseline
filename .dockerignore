@@ -5,3 +5,7 @@ tests/
 examples/
 output/
 data/
+runs/
+.pytest_cache/
+task3/results/
+.ruff_cache/

@@ -1,0 +1,90 @@
+"""Offline inference. No model downloads or cross-record prediction features."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import numpy as np
+import torch
+from scipy.special import expit
+
+from .features import extract
+from .patch import PatchNet, patches
+from .temporal import TemporalNet
+from .trees import predict_trees
+
+DEFAULT_MODEL = Path(__file__).resolve().parents[1] / "checkpoints" / "task3_multiscale.pt"
+BRANCHES = ("trees", "temporal", "patch")
+
+
+def risk_probability(log_odds, coverage, prior):
+    """A completely unobserved record carries only the training prevalence."""
+    return np.where(coverage == 0, prior, expit(log_odds))
+
+
+def load_net(cls, state, device):
+    net = cls()
+    net.load_state_dict(state)
+    return net.to(device).eval()
+
+
+class Ensemble:
+    """Apply fitted component models to aligned arrays in bounded batches."""
+
+    def __init__(self, models, device="cpu"):
+        self.device = device
+        self.trees = [{k: v.numpy() for k, v in m.items()} for m in models["trees"]]
+        self.temporal = [load_net(TemporalNet, m, device) for m in models["temporal"]]
+        self.patch = [load_net(PatchNet, m, device) for m in models["patch"]]
+
+    @torch.inference_mode()
+    def logits(self, features, tokens, waves):
+        def mean_logits(models, values):
+            x = torch.as_tensor(values, device=self.device, dtype=torch.float32)
+            return torch.stack([m(x) for m in models]).mean(0).cpu().numpy()
+
+        tree = np.mean([predict_trees(m, features) for m in self.trees], axis=0)
+        temporal = mean_logits(self.temporal, tokens)
+        patch = mean_logits(self.patch, np.stack([patches(w) for w in waves]))
+        return np.column_stack([tree, temporal, patch])
+
+
+class RiskModel:
+    """Native FHR model. Task 4 reconstructed FHR needs separate validation."""
+
+    def __init__(self, checkpoint=DEFAULT_MODEL, device="cpu"):
+        state = torch.load(checkpoint, map_location="cpu", weights_only=True)
+        if state["format"] != 1 or tuple(state["branches"]) != BRANCHES:
+            raise ValueError("Unsupported Task 3 checkpoint")
+        self.ensemble = Ensemble(state["models"], device)
+        self.names = state["names"]
+        self.segmented = state["segmented"]
+        self.blend = np.array(state["blend"])
+        self.shift = state["shift"]
+        self.prior = state["prior"]
+
+    def predict(self, waves, probabilities=None):
+        if self.segmented != (probabilities is not None):
+            raise ValueError("Task 2 input must match checkpoint training configuration")
+        if probabilities is None:
+            probabilities = [None] * len(waves)
+        if not len(waves) or len(waves) != len(probabilities):
+            raise ValueError("Expected a non-empty, aligned batch")
+        features, tokens = [], []
+        for wave, prob in zip(waves, probabilities):
+            f, t = extract(wave, prob)
+            if list(f) != self.names:
+                raise ValueError("Checkpoint and feature schema differ")
+            features.append(list(f.values()))
+            tokens.append(t)
+        x = np.asarray(features, dtype=np.float32)
+        logits = self.ensemble.logits(x, np.stack(tokens), waves)
+        log_odds = logits @ self.blend[:-1] + self.blend[-1] + self.shift
+        p = risk_probability(log_odds, x[:, self.names.index("coverage")], self.prior)
+        if not np.isfinite(p).all():
+            raise ValueError("Non-finite risk encountered")
+        return [{"risk_probability": float(v), "risk_class": int(v >= 0.5)} for v in p]
+
+    def run(self, fhr_values, task2_probabilities=None):
+        prob = None if task2_probabilities is None else [task2_probabilities]
+        return self.predict([fhr_values], prob)[0]

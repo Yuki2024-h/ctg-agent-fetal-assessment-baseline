@@ -1,5 +1,17 @@
 # CTG Agent Challenge Baseline
 
+## Task 3 branch
+
+Standalone Task 3 now uses the [FHR-only ensemble](task3/README.md) by default.
+It can run before Tasks 1 and 2 are ready. See the [internal grouped evaluation](task3/results/metrics.json)
+for the held-out results and the distinction between evaluation and full-data weights.
+The remaining sections describe the upstream baseline. Append `--task3-model baseline`
+to the original Task 3 command to reproduce it. Task 4 still uses the upstream flow checkpoint.
+
+```bash
+python -m ctg_baseline.run task3 --input-root data --manifest data/task3/manifests/train.csv --output-root output --device cpu
+```
+
 ## Update Notes
 
 **November 3, 2026** — Added parsing code and documentation for Task1 `.fetal` labels.
