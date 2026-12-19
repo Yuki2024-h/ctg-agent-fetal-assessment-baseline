@@ -1,0 +1,15 @@
+{
+  "grid_detected": 26294,
+  "n": 26294,
+  "additional_features": 120,
+  "calibration_augmented_trees": {
+    "auroc": 0.8412303053025254,
+    "f1": 0.7629921259842519,
+    "normalized_mcc": 0.7732880068346277,
+    "brier": 0.1591276096146121,
+    "tp": 969,
+    "tn": 1059,
+    "fp": 227,
+    "fn": 375
+  }
+}

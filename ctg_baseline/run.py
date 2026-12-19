@@ -101,8 +101,8 @@ def main() -> None:
     parser.add_argument("--output-root", type=Path, default=PROJECT_ROOT / "output")
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cuda" if torch.cuda.is_available() else "cpu")
     parser.add_argument("--task1-batch-size", type=int, default=32)
-    parser.add_argument("--task3-model", choices=("multiscale", "baseline"),
-                        default="multiscale", help="Standalone Task 3 only")
+    parser.add_argument("--task3-model", choices=("hybrid", "events", "multiscale", "baseline"),
+                        default="hybrid", help="Standalone Task 3 only")
     parser.add_argument("--agent", choices=("qwen", "rule"), default="qwen")
     parser.add_argument("--llm-model", type=Path)
     parser.add_argument("--llm-device", choices=("cpu", "cuda"))
@@ -112,10 +112,11 @@ def main() -> None:
         args.manifest = args.input_root / args.task / "manifests" / DEFAULT_MANIFESTS[args.task]
     if not args.manifest.is_file():
         parser.error(f"manifest not found: {args.manifest}")
-    if args.task == "task3" and args.task3_model == "multiscale":
+    if args.task == "task3" and args.task3_model != "baseline":
         from task3.predict import predict_manifest
         torch.set_num_threads(min(4, torch.get_num_threads()))
         predict_manifest(args.manifest, args.input_root, args.output_root,
+                         model=PROJECT_ROOT / "checkpoints" / f"task3_{args.task3_model}.pt",
                          device=str(device_from_name(args.device)))
         return
     prepare_output(args.output_root)

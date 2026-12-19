@@ -1,0 +1,18 @@
+{
+  "description": "Public Task 3 checkpoint replay. Training overlap possible. Not a test score.",
+  "holdout": {
+    "auroc": 0.8372337651588466,
+    "f1": 0.747016706443914,
+    "normalized_mcc": 0.7618626432611821,
+    "brier": 0.16327403605860394,
+    "tp": 1878,
+    "tn": 2110,
+    "fp": 442,
+    "fn": 830
+  },
+  "max_abs_difference_16": 4.172325134277344e-07,
+  "wave_sha256": "92208d4d2a78cd9b0e4baf1bc57007777cc1c17521e086371439554dc96fa6a0",
+  "seg_sha256": "75c8a5169b3538be396c63cb4b4a6f217f25755e2b3a5dadedebb81736c4265e",
+  "task2_sha256": "2cddfe499b7fa69e792a836c5ef638af6f4f641c250d656e58ba0aa38d407e8b",
+  "task3_sha256": "91ea2540cc335b680feba9d016ea0600a65731f100ba82fecf701f5e52520b0c"
+}

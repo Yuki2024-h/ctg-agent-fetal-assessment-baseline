@@ -2,9 +2,11 @@
 
 ## Task 3 branch
 
-Standalone Task 3 now uses the [FHR-only ensemble](task3/README.md) by default.
-It can run before Tasks 1 and 2 are ready. See the [internal grouped evaluation](task3/results/metrics.json)
-for the held-out results and the distinction between evaluation and full-data weights.
+Standalone Task 3 now uses the [interval ensemble](task3/README.md) by default.
+It takes one FHR window and runs the released Task 2 segmenter and Task 3 classifier locally.
+It can run before teammates finish Tasks 1 and 2. The [grouped comparison](task3/results/comparison.json)
+uses a previously evaluated split of the training data. The official weights may have seen these records.
+Use `--task3-model events` to exclude the released Task 3 classifier or `--task3-model multiscale` for v1.
 The remaining sections describe the upstream baseline. Append `--task3-model baseline`
 to the original Task 3 command to reproduce it. Task 4 still uses the upstream flow checkpoint.
 

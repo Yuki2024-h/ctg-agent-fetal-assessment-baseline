@@ -2,9 +2,14 @@
 
 ## Standalone Task 3 on this branch
 
-The default Task 3 runner uses `checkpoints/task3_multiscale.pt` and a single
-20-minute FHR signal. The [method and evaluation notes](task3/README.md)
-document its training data, overlap-based split, calibration and limitations.
+The default Task 3 runner uses `checkpoints/task3_hybrid.pt` with the released
+`task2_light_unet.pt` and `task3_fused_native.pt` on a single 20-minute FHR signal.
+The events variant omits the released Task 3 classifier. Both use a local sampling
+pattern for context and fall back to a neutral input on unknown patterns.
+Distribution shifts in acquisition or window alignment can affect performance.
+The [method and evaluation notes](task3/README.md) describe overlap grouping, reuse
+of the development holdout, potential upstream training exposure and full-data refits.
+There is no independent test score for the packaged full-data models.
 The upstream descriptions below apply to `--task3-model baseline` and the
 unchanged Task 4 agent. This competition model is for research use only.
 

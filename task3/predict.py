@@ -20,7 +20,7 @@ def predict_manifest(
     output_root,
     model=DEFAULT_MODEL,
     device="cpu",
-    batch_size=64,
+    batch_size=16,
     seg_root=None,
 ):
     if batch_size <= 0:
@@ -58,7 +58,7 @@ def main():
     parser.add_argument("--output-root", type=Path, default=Path("output"))
     parser.add_argument("--model", type=Path, default=DEFAULT_MODEL)
     parser.add_argument("--seg-root", type=Path)
-    parser.add_argument("--batch-size", type=int, default=64)
+    parser.add_argument("--batch-size", type=int, default=16)
     parser.add_argument("--device", choices=["cpu", "cuda"], default="cpu")
     args = parser.parse_args()
     torch.set_num_threads(min(4, torch.get_num_threads()))

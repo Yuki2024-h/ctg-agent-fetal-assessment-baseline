@@ -1,0 +1,43 @@
+{
+  "description": "Local refit of official Task3PatternFusedCNN with frozen released Task 2. Fresh classifier initialization and local optimizer settings. Not an official score.",
+  "settings": {
+    "epochs": 5,
+    "batch_size": 48,
+    "seed": 41,
+    "split_seed": 18457,
+    "device": "cpu",
+    "threads": 4,
+    "torch": "2.7.1+cpu",
+    "optimizer": "AdamW",
+    "lr": 0.002,
+    "weight_decay": 0.01,
+    "scheduler": "cosine",
+    "min_lr": 0.0002,
+    "threshold": 0.5
+  },
+  "sizes": {
+    "train": 18404,
+    "calibration": 2630,
+    "holdout": 5260
+  },
+  "calibration_bce": [
+    0.5363808274269104,
+    0.5637418031692505,
+    0.5163986086845398,
+    0.508882462978363,
+    0.5065757632255554
+  ],
+  "best_epoch": 5,
+  "holdout": {
+    "auroc": 0.8103079289044882,
+    "f1": 0.7236320380650277,
+    "normalized_mcc": 0.7382360281556395,
+    "brier": 0.1758207888152272,
+    "tp": 1825,
+    "tn": 2041,
+    "fp": 511,
+    "fn": 883
+  },
+  "fit_and_evaluation_seconds": 583.047,
+  "task2_sha256": "2cddfe499b7fa69e792a836c5ef638af6f4f641c250d656e58ba0aa38d407e8b"
+}

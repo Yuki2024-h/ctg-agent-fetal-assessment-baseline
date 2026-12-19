@@ -1,0 +1,102 @@
+"""Extra predictors learned from within-record Task 2 evidence and FHR quality."""
+
+from __future__ import annotations
+
+import hashlib
+
+import numpy as np
+import torch
+from scipy.special import logit
+
+from ctg_baseline.config import CHECKPOINTS
+from ctg_baseline.tools import Task2Tool, Task3Tool, fill_fhr
+
+from .cadence import phase
+from .evidence import EvidenceNet, IntervalNet
+from .selection import select_signal
+from .trees import predict_trees
+
+EVENT_BRANCHES = ("event_trees", "evidence_net", "interval_net")
+
+
+def adjusted_margin(margin, alignment, correction):
+    slope, offset = correction
+    return margin + alignment * (slope * margin + offset)
+
+
+def segment(net, filled):
+    normalized = np.clip((filled - 110.0) / 50.0, -1.2, 2.0)
+    return net(torch.from_numpy(normalized[:, None]).to(next(net.parameters()).device))
+
+
+def standardized(filled):
+    return (filled - filled.mean(1, keepdims=True)) / (filled.std(1, keepdims=True) + 1e-8)
+
+
+def risk_logit(probability):
+    return logit(np.asarray(probability, dtype=float).clip(1e-5, 1 - 1e-5))
+
+
+class EventPredictors:
+    def __init__(self, state, device):
+        self.names = state["names"]
+        self.device = device
+        self.trees = [{k: v.numpy() for k, v in tree.items()} for tree in state["trees"]]
+        self.nets = []
+        for params in state["nets"]:
+            model = EvidenceNet()
+            model.load_state_dict(params)
+            self.nets.append(model.to(device).eval())
+        self.intervals = []
+        for params in state["intervals"]:
+            interval = IntervalNet()
+            interval.load_state_dict(params)
+            self.intervals.append(interval.to(device).eval())
+
+    @torch.inference_mode()
+    def logits(self, features, tokens, alignment):
+        t = torch.as_tensor(tokens, dtype=torch.float32, device=self.device)
+        tree = np.mean([predict_trees(m, features) for m in self.trees], axis=0)
+        neural = torch.stack([net(t) for net in self.nets]).mean(0).cpu().numpy()
+        a = torch.as_tensor(alignment, dtype=torch.float32, device=self.device)
+        timed = torch.stack([net(t, a) for net in self.intervals]).mean(0).cpu().numpy()
+        return np.column_stack([tree, neural, timed])
+
+
+class WindowEvents(EventPredictors):
+    """Compute every derived channel locally. No input from neighboring records."""
+
+    def __init__(self, state, device):
+        super().__init__(state, device)
+        if hashlib.sha256(CHECKPOINTS["task2"].read_bytes()).hexdigest() != state["task2_sha256"]:
+            raise ValueError("Task 2 checkpoint differs from the event-model training source")
+        self.segmenter = Task2Tool(device).model
+        self.native = None
+        if "task3_sha256" in state:
+            native = CHECKPOINTS["task3_native"]
+            if hashlib.sha256(native.read_bytes()).hexdigest() != state["task3_sha256"]:
+                raise ValueError("Unexpected upstream native checkpoint")
+            self.native = Task3Tool(device, native).model
+
+    @torch.inference_mode()
+    def predict(self, waves, base, tokens, base_names):
+        filled = np.stack([fill_fhr(w)[0] for w in waves])
+        p = segment(self.segmenter, filled)
+        values, detail = [], []
+        for wave, prob in zip(waves, p.cpu().numpy(), strict=True):
+            f, t = select_signal(wave, prob)
+            if base_names + list(f) != self.names:
+                raise ValueError("Unexpected event feature schema")
+            values.append(list(f.values()))
+            detail.append(t)
+        alignment = phase(waves)
+        logits = self.logits(
+            np.column_stack([base, np.asarray(values, dtype=np.float32)]),
+            np.concatenate([tokens, np.stack(detail)], axis=1),
+            alignment,
+        )
+        if self.native is not None:
+            raw = torch.from_numpy(standardized(filled)[:, None]).to(self.device)
+            score = self.native(raw, p).flatten().cpu().numpy()
+            logits = np.column_stack([logits, risk_logit(score)])
+        return logits, alignment

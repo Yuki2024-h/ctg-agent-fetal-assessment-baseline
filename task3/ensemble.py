@@ -13,7 +13,7 @@ from .patch import PatchNet, patches
 from .temporal import TemporalNet
 from .trees import predict_trees
 
-DEFAULT_MODEL = Path(__file__).resolve().parents[1] / "checkpoints" / "task3_multiscale.pt"
+DEFAULT_MODEL = Path(__file__).resolve().parents[1] / "checkpoints" / "task3_hybrid.pt"
 BRANCHES = ("trees", "temporal", "patch")
 
 
@@ -54,7 +54,17 @@ class RiskModel:
 
     def __init__(self, checkpoint=DEFAULT_MODEL, device="cpu"):
         state = torch.load(checkpoint, map_location="cpu", weights_only=True)
-        if state["format"] != 1 or tuple(state["branches"]) != BRANCHES:
+        self.events = None
+        expected = BRANCHES
+        if state["format"] == 2:
+            from .fusion import EVENT_BRANCHES, WindowEvents
+
+            self.events = WindowEvents(state["extension"], device)
+            self.correction = state["correction"]
+            expected = (*BRANCHES, *EVENT_BRANCHES)
+            if self.events.native is not None:
+                expected = (*expected, "public_native")
+        if state["format"] not in (1, 2) or tuple(state["branches"]) != expected:
             raise ValueError("Unsupported Task 3 checkpoint")
         self.ensemble = Ensemble(state["models"], device)
         self.names = state["names"]
@@ -78,8 +88,19 @@ class RiskModel:
             features.append(list(f.values()))
             tokens.append(t)
         x = np.asarray(features, dtype=np.float32)
-        logits = self.ensemble.logits(x, np.stack(tokens), waves)
-        log_odds = logits @ self.blend[:-1] + self.blend[-1] + self.shift
+        sequence = np.stack(tokens)
+        logits = self.ensemble.logits(x, sequence, waves)
+        if self.events is not None:
+            from .fusion import adjusted_margin
+
+            extra, alignment = self.events.predict(waves, x, sequence, self.names)
+            logits = np.column_stack([logits, extra])
+            log_odds = adjusted_margin(
+                logits @ self.blend[:-1] + self.blend[-1], alignment, self.correction
+            )
+        else:
+            log_odds = logits @ self.blend[:-1] + self.blend[-1]
+        log_odds += self.shift
         p = risk_probability(log_odds, x[:, self.names.index("coverage")], self.prior)
         if not np.isfinite(p).all():
             raise ValueError("Non-finite risk encountered")

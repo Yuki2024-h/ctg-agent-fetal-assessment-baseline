@@ -1,0 +1,11 @@
+{
+  "description": "Retrospective separate maxima on reused holdout. No deployable threshold.",
+  "events": {
+    "max_f1": 0.7632080374155552,
+    "max_normalized_mcc": 0.7662682486124897
+  },
+  "hybrid": {
+    "max_f1": 0.7683223341437999,
+    "max_normalized_mcc": 0.7699337884438026
+  }
+}
