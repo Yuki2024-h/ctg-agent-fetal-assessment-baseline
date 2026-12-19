@@ -2,8 +2,14 @@
 
 ## Standalone Task 3 on this branch
 
-The default Task 3 runner uses `checkpoints/task3_hybrid.pt` with the released
+The default Task 3 runner uses `checkpoints/task3_combined.pt` with the released
 `task2_light_unet.pt` and `task3_fused_native.pt` on a single 20-minute FHR signal.
+The model adds a masked waveform encoder, a classifier with phase-dependent noise
+correction and regularized trajectory features. The trained two-window teacher was
+used only in the distillation experiment. Its student received zero weight in the
+combined ensemble. Neither teacher inputs nor adjacent windows are needed at inference.
+The deployment choice used results on a reused development holdout. Most missed
+positives in that comparison had low within-window variability.
 The events variant omits the released Task 3 classifier. Both use a local sampling
 pattern for context and fall back to a neutral input on unknown patterns.
 Distribution shifts in acquisition or window alignment can affect performance.

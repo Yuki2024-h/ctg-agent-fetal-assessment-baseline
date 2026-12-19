@@ -85,7 +85,9 @@ class IntervalNet(EvidenceNet):
         return shared + early * (-phase).relu() + late * phase.relu()
 
 
-def fit_evidence(tokens, labels, groups, seed, epochs=10, device="cpu", phase=None):
+def fit_evidence(
+    tokens, labels, groups, seed, epochs=10, device="cpu", phase=None, transition=None
+):
     """Both windows supervise a single-record classifier and a training-only pair loss."""
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
@@ -110,7 +112,10 @@ def fit_evidence(tokens, labels, groups, seed, epochs=10, device="cpu", phase=No
             else:
                 alignment = torch.as_tensor(phase[batch], device=device)
                 # Keep a trained fallback for unknown acquisition patterns.
-                z = net(x, alignment * (torch.rand_like(alignment) > 0.2))
+                observed = alignment * (torch.rand_like(alignment) > 0.2)
+                z = net(x, observed)
+                if transition is not None:
+                    z = transition(z, observed)
             bce = F.binary_cross_entropy_with_logits(z, y)
             linked = torch.as_tensor(np.diff(groups[batch]) == 0, device=device) & (y[1:] == y[:-1])
             pair_score = torch.logaddexp(z[1:], z[:-1]) - np.log(2)

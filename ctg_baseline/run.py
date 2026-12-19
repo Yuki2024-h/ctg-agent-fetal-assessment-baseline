@@ -101,8 +101,9 @@ def main() -> None:
     parser.add_argument("--output-root", type=Path, default=PROJECT_ROOT / "output")
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cuda" if torch.cuda.is_available() else "cpu")
     parser.add_argument("--task1-batch-size", type=int, default=32)
-    parser.add_argument("--task3-model", choices=("hybrid", "events", "multiscale", "baseline"),
-                        default="hybrid", help="Standalone Task 3 only")
+    parser.add_argument("--task3-model",
+                        choices=("combined", "refined", "hybrid", "events", "multiscale", "baseline"),
+                        default="combined", help="Standalone Task 3 only")
     parser.add_argument("--agent", choices=("qwen", "rule"), default="qwen")
     parser.add_argument("--llm-model", type=Path)
     parser.add_argument("--llm-device", choices=("cpu", "cuda"))

@@ -63,6 +63,33 @@ class EventPredictors:
         return np.column_stack([tree, neural, timed])
 
 
+class Additional:
+    """Single-record predictors. Training-only teachers are absent at inference."""
+
+    def __init__(self, states, device):
+        from . import distill, noise, trajectory, wave_ssl
+
+        self.models = {}
+        constructors = {
+            "ssl": wave_ssl.Predictor,
+            "distill": distill.Predictor,
+            "noise": noise.Predictor,
+        }
+        for name, state in states.items():
+            if name == "trajectory":
+                self.models[name] = trajectory.Predictor(state)
+            else:
+                self.models[name] = constructors[name](state, device)
+
+    def logits(self, waves, features, tokens, alignment):
+        return np.column_stack(
+            [
+                model.logits(features if name == "trajectory" else waves, tokens, alignment)
+                for name, model in self.models.items()
+            ]
+        )
+
+
 class WindowEvents(EventPredictors):
     """Compute every derived channel locally. No input from neighboring records."""
 
@@ -71,6 +98,8 @@ class WindowEvents(EventPredictors):
         if hashlib.sha256(CHECKPOINTS["task2"].read_bytes()).hexdigest() != state["task2_sha256"]:
             raise ValueError("Task 2 checkpoint differs from the event-model training source")
         self.segmenter = Task2Tool(device).model
+        states = state.get("experts", {})
+        self.additional = Additional(states, device) if states else None
         self.native = None
         if "task3_sha256" in state:
             native = CHECKPOINTS["task3_native"]
@@ -90,13 +119,14 @@ class WindowEvents(EventPredictors):
             values.append(list(f.values()))
             detail.append(t)
         alignment = phase(waves)
-        logits = self.logits(
-            np.column_stack([base, np.asarray(values, dtype=np.float32)]),
-            np.concatenate([tokens, np.stack(detail)], axis=1),
-            alignment,
-        )
+        features = np.column_stack([base, np.asarray(values, dtype=np.float32)])
+        sequence = np.concatenate([tokens, np.stack(detail)], axis=1)
+        logits = self.logits(features, sequence, alignment)
         if self.native is not None:
             raw = torch.from_numpy(standardized(filled)[:, None]).to(self.device)
             score = self.native(raw, p).flatten().cpu().numpy()
             logits = np.column_stack([logits, risk_logit(score)])
+        if self.additional is not None:
+            new = self.additional.logits(waves, features, sequence, alignment)
+            logits = np.column_stack([logits, new])
         return logits, alignment

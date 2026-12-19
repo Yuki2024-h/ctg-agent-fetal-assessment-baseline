@@ -13,7 +13,7 @@ from .patch import PatchNet, patches
 from .temporal import TemporalNet
 from .trees import predict_trees
 
-DEFAULT_MODEL = Path(__file__).resolve().parents[1] / "checkpoints" / "task3_hybrid.pt"
+DEFAULT_MODEL = Path(__file__).resolve().parents[1] / "checkpoints" / "task3_combined.pt"
 BRANCHES = ("trees", "temporal", "patch")
 
 
@@ -56,7 +56,7 @@ class RiskModel:
         state = torch.load(checkpoint, map_location="cpu", weights_only=True)
         self.events = None
         expected = BRANCHES
-        if state["format"] == 2:
+        if state["format"] in (2, 3):
             from .fusion import EVENT_BRANCHES, WindowEvents
 
             self.events = WindowEvents(state["extension"], device)
@@ -64,7 +64,9 @@ class RiskModel:
             expected = (*BRANCHES, *EVENT_BRANCHES)
             if self.events.native is not None:
                 expected = (*expected, "public_native")
-        if state["format"] not in (1, 2) or tuple(state["branches"]) != expected:
+            if state["format"] == 3:
+                expected = (*expected, *state["extension"]["experts"])
+        if state["format"] not in (1, 2, 3) or tuple(state["branches"]) != expected:
             raise ValueError("Unsupported Task 3 checkpoint")
         self.ensemble = Ensemble(state["models"], device)
         self.names = state["names"]
