@@ -60,6 +60,12 @@ class RiskModel:
                 DEFAULT_MODEL.with_name("task3_rank.pt") if direct else DEFAULT_MODEL
             )
         state = torch.load(checkpoint, map_location="cpu", weights_only=True)
+        self.gate = None
+        if state["format"] == 5:
+            from .deep_gate import Gate
+
+            self.gate = Gate(state)
+            state = self.gate.restore(Path(checkpoint).parent)
         if direct:
             from .rank_direct import DIRECT, direct_state
             from .refine import read
@@ -141,6 +147,13 @@ class RiskModel:
 
             extra, alignment = self.events.predict(waves, x, sequence, self.names)
             logits = np.column_stack([logits, extra])
+            if self.gate is not None:
+                return self._output(
+                    self.gate.logits(
+                        logits, alignment, x[:, self.names.index("level_std")]
+                    ),
+                    x,
+                )
             log_odds = adjusted_margin(
                 logits @ self.blend[:-1] + self.blend[-1], alignment, self.correction
             )

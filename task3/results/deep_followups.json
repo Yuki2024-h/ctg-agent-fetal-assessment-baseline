@@ -319,5 +319,121 @@
         "auroc": 0.8762125919717729
       }
     }
+  },
+  "robust": {
+    "direct": {
+      "all": 0.8588872611641858,
+      "quiet": 0.7496712633601942,
+      "early": 0.8167120269569725,
+      "late": 0.8946484114641191,
+      "training_support": 18404
+    },
+    "discard_weak_view": {
+      "all": 0.8574437162112123,
+      "quiet": 0.7467182530316824,
+      "early": 0.815529419388284,
+      "late": 0.8937851773679923,
+      "training_support": 17284
+    },
+    "discount_conflict": {
+      "all": 0.8570433422202474,
+      "quiet": 0.7461956460658372,
+      "early": 0.8148652151373769,
+      "late": 0.894685440272532,
+      "training_support": 18404
+    },
+    "emphasize_conflict": {
+      "all": 0.8584747370954603,
+      "quiet": 0.748190543623633,
+      "early": 0.8158372213582167,
+      "late": 0.8935259757091016,
+      "training_support": 18404
+    },
+    "visibility_weight": {
+      "all": 0.8583202575353626,
+      "quiet": 0.7488452071883746,
+      "early": 0.8164782826038658,
+      "late": 0.8945882396504481,
+      "training_support": 18404
+    },
+    "marginalize": {
+      "all": 0.857890954787825,
+      "quiet": 0.7489351180642189,
+      "early": 0.8161334518255202,
+      "late": 0.8941600940531733,
+      "training_support": 18404
+    },
+    "sibling_transfer": {
+      "all": 0.8530019949270532,
+      "quiet": 0.7396714881373838,
+      "early": 0.8180728356661483,
+      "late": 0.8847432052136562,
+      "training_support": 18404
+    },
+    "future_only": {
+      "all": 0.8595150151818115,
+      "quiet": 0.7517195455005226,
+      "early": 0.8174479745241798,
+      "late": 0.8946229541583351,
+      "training_support": 18404
+    },
+    "history_only": {
+      "all": 0.8520056885506925,
+      "quiet": 0.737176461332704,
+      "early": 0.8172466303784344,
+      "late": 0.8849098348515145,
+      "training_support": 18404
+    },
+    "smooth_conflict": {
+      "all": 0.8580581630008146,
+      "quiet": 0.7480697258842173,
+      "early": 0.8161889950381397,
+      "late": 0.894902984521958,
+      "training_support": 18404
+    },
+    "stress_uncertain": {
+      "all": 0.8587339387543509,
+      "quiet": 0.7489632152129202,
+      "early": 0.8162306524476043,
+      "late": 0.8950325853514034,
+      "training_support": 18404
+    },
+    "asymmetric": {
+      "all": 0.8592928423313337,
+      "quiet": 0.7506293761309102,
+      "early": 0.8180728356661483,
+      "late": 0.8950325853514034
+    }
+  },
+  "fixed_blend_bound": {
+    "scope": "Reused holdout. One global nonnegative nonzero weight vector for all windows. A separate bound for each score transform. No claim about new models or conditional blends.",
+    "models": [
+      "joint",
+      "future",
+      "deep",
+      "chase",
+      "pooled",
+      "public"
+    ],
+    "target": 0.879095453416789,
+    "five_without_public": {
+      "common_errors": 854010,
+      "auc_upper_bound": 0.8764241444136264
+    },
+    "probability": {
+      "pairs": 6910816,
+      "minimum_forced_errors": 841031,
+      "auc_upper_bound": 0.8783022149627483
+    },
+    "logit": {
+      "pairs": 6910816,
+      "minimum_forced_errors": 842798,
+      "auc_upper_bound": 0.8780465288035451
+    },
+    "rank": {
+      "pairs": 6910816,
+      "minimum_forced_errors": 845192,
+      "auc_upper_bound": 0.8777001152975278
+    }
   }
 }

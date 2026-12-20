@@ -1,4 +1,4 @@
-"""Package and audit the exploratory joint layer readout on the reused split."""
+"""Package the direct readout and audit V7 follow-ups on the reused split."""
 
 from __future__ import annotations
 
@@ -45,21 +45,28 @@ def package(d):
     write(OUT / "compact_hashes.json", hashes)
 
 
-def verify(d, root, published, existing):
+def verify(d, root, published, existing, variant="joint"):
     info = read((RESULTS if published else OUT) / "deep.json")
-    model = (RESULTS if published else OUT) / "joint_eval.pt"
-    actual = read(RESULTS / "joint.json") if published else None
-    hashes = actual["models"] if actual else read(OUT / "compact_hashes.json")
+    model = (RESULTS if published else OUT) / f"{variant}_eval.pt"
+    actual = read(RESULTS / f"{variant}.json") if published else None
+    if actual:
+        hashes = actual["models"]
+    elif variant == "gate":
+        hashes = read(OUT / "gate_study.json")["models"]
+    elif variant == "future":
+        hashes = {**read(OUT / "future_eval.json"), **read(OUT / "future_full.json")}
+    else:
+        hashes = read(OUT / "compact_hashes.json")
     full = (
         RESULTS.parent.parent / "checkpoints" if published else OUT
-    ) / "task3_joint.pt"
+    ) / f"task3_{variant}.pt"
     if digest(model) != hashes["eval"] or digest(full) != hashes["full"]:
         raise ValueError("Modified checkpoint")
     ids = d.test
     y = d.y[ids]
     groups = d.groups[ids]
     low = d.x[ids, LEVEL] <= info["cutoff"]
-    folder = OUT / "joint"
+    folder = OUT / variant
     with np.load(CACHE) as cache:
         identifiers = cache["ids"][ids].tolist()
     if not existing:
@@ -76,6 +83,15 @@ def verify(d, root, published, existing):
         "holdout": {},
         "goals": info["goals"],
     }
+    if variant == "future":
+        report["scope"] = (
+            "Exploratory single-window student selected on calibration after inspecting joint. Only training uses the later view as a teacher."
+        )
+    if variant == "gate":
+        experiment = actual if actual else read(OUT / "gate_study.json")
+        report.update(
+            {key: experiment[key] for key in ("scope", "coefficients", "experts")}
+        )
     baseline = np.load(UPGRADE / "public.npy")[ids]
     for name, m in (
         ("all", np.ones(len(ids), bool)),
@@ -90,9 +106,10 @@ def verify(d, root, published, existing):
             budget=n,
             hits=true_at_budget(y[m], p[m], n),
         )
-        np.testing.assert_allclose(
-            values["auroc"], info["holdout_single"]["joint"][name], atol=1e-6
-        )
+        if variant == "joint":
+            np.testing.assert_allclose(
+                values["auroc"], info["holdout_single"]["joint"][name], atol=1e-6
+            )
         if actual:
             exp = actual["holdout"][name]
             validate(y[m], p[m], exp)
@@ -108,9 +125,12 @@ def verify(d, root, published, existing):
         report["holdout"][name] = values
         print(name, values["auroc"], values["f1"], values["hits"], flush=True)
     if not published:
-        with np.load(OUT / "test.npz") as src:
-            np.testing.assert_array_equal(src["indices"], ids)
-            cached = expit(src["joint"] + info["operating_points"]["balanced"])
+        if variant in ("gate", "future"):
+            cached = np.load(OUT / f"{variant}.npy")
+        else:
+            with np.load(OUT / "test.npz") as src:
+                np.testing.assert_array_equal(src["indices"], ids)
+                cached = expit(src["joint"] + info["operating_points"]["balanced"])
         np.testing.assert_allclose(p, cached, atol=1e-5, rtol=0)
         np.testing.assert_array_equal(p >= 0.5, cached >= 0.5)
         report["replay"] = {
@@ -118,7 +138,7 @@ def verify(d, root, published, existing):
             "max_abs_error": float(abs(p - cached).max()),
             "class_disagreements": 0,
         }
-        write(OUT / "joint.json", report)
+        write(OUT / f"{variant}.json", report)
 
 
 if __name__ == "__main__":
@@ -126,9 +146,18 @@ if __name__ == "__main__":
     parser.add_argument("--input-root", type=Path, default=Path("data"))
     parser.add_argument("--existing", action="store_true")
     parser.add_argument("--published", action="store_true")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--future", action="store_true")
+    group.add_argument("--gate", action="store_true")
     args = parser.parse_args()
     torch.set_num_threads(3)
     data = Data()
-    if not args.published and not args.existing:
+    if not args.published and not args.existing and not args.future and not args.gate:
         package(data)
-    verify(data, args.input_root, args.published, args.existing)
+    verify(
+        data,
+        args.input_root,
+        args.published,
+        args.existing,
+        "gate" if args.gate else "future" if args.future else "joint",
+    )

@@ -12,6 +12,7 @@ from .deep_maps import CUTS, Readout, signatures
 LAYERS = tuple(deep_readout.ROUTES) + ("sequence",)
 AUX = ("domain7", "domain7_control", "uncertain7", "uncertain7_control", "kernel7")
 NEW = LAYERS + AUX
+LAYER_INPUTS = (*LAYERS, "future")
 
 
 def legacy(maps):
@@ -37,16 +38,17 @@ class Heads:
             "uncertain7": uncertain7.Predictor,
             "kernel7": kernel7.Predictor,
         }
-        full = signatures() if any(k in LAYERS for k in states) else None
+        full = signatures() if any(k in LAYER_INPUTS for k in states) else None
         reduced = base_signatures()
         self.names = list(states)
         for name, state in states.items():
-            if state["encoders"] != (full if name in LAYERS else reduced):
+            if state["encoders"] != (full if name in LAYER_INPUTS else reduced):
                 raise ValueError("Mismatched public model")
             if name == "pool":
                 continue
-            if name in deep_readout.ROUTES:
-                if state["kind"] != name:
+            kind = "joint" if name == "future" else name
+            if kind in deep_readout.ROUTES:
+                if state["kind"] != kind:
                     raise ValueError("Layer readout mismatch")
                 self.models[name] = deep_readout.Predictor(state, device)
             else:
@@ -55,20 +57,24 @@ class Heads:
                 )
 
     def scores(self, maps, features, alignment):
-        reduced = legacy(maps) if any(k not in LAYERS for k in self.names) else None
+        reduced = (
+            legacy(maps) if any(k not in LAYER_INPUTS for k in self.names) else None
+        )
         result = {}
         for name in self.names:
             if name == "pool":
                 result[name] = pooled_score(reduced, features, alignment, self.pool)
             else:
-                data = maps if name in LAYERS else reduced
+                data = maps if name in LAYER_INPUTS else reduced
                 result[name] = self.models[name].logits(data, features, alignment)
         return result
 
 
 class Inference:
     def __init__(self, states, device="cpu"):
-        self.extractor = Readout(device, include_flow=any(k in LAYERS for k in states))
+        self.extractor = Readout(
+            device, include_flow=any(k in LAYER_INPUTS for k in states)
+        )
         self.heads = Heads(states, device)
 
     def predict(self, maps, features, alignment):
