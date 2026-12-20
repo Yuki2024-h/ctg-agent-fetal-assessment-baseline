@@ -12,7 +12,7 @@ from .deep_maps import CUTS, Readout, signatures
 LAYERS = tuple(deep_readout.ROUTES) + ("sequence",)
 AUX = ("domain7", "domain7_control", "uncertain7", "uncertain7_control", "kernel7")
 NEW = LAYERS + AUX
-LAYER_INPUTS = (*LAYERS, "future")
+LAYER_INPUTS = (*LAYERS, "future", "teacher", "visible", "transition", "tangent")
 
 
 def legacy(maps):
@@ -46,8 +46,16 @@ class Heads:
                 raise ValueError("Mismatched public model")
             if name == "pool":
                 continue
-            kind = "joint" if name == "future" else name
-            if kind in deep_readout.ROUTES:
+            kind = "joint" if name in ("future", "teacher", "visible") else name
+            if name == "transition":
+                from .sequence8 import Predictor
+
+                self.models[name] = Predictor(state)
+            elif name == "tangent":
+                from .tangent8 import Predictor as TangentPredictor
+
+                self.models[name] = TangentPredictor(state)
+            elif kind in deep_readout.ROUTES:
                 if state["kind"] != kind:
                     raise ValueError("Layer readout mismatch")
                 self.models[name] = deep_readout.Predictor(state, device)

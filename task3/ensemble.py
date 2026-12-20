@@ -66,6 +66,21 @@ class RiskModel:
 
             self.gate = Gate(state)
             state = self.gate.restore(Path(checkpoint).parent)
+        elif state["format"] == 6:
+            from .horizon8 import Horizon
+
+            self.gate = Horizon(state)
+            state = self.gate.restore(Path(checkpoint).parent)
+        elif state["format"] == 7:
+            from .sequence8 import Transition
+
+            self.gate = Transition(state)
+            state = self.gate.restore(Path(checkpoint).parent)
+        elif state["format"] == 8:
+            from .tangent8 import Tangent
+
+            self.gate = Tangent(state)
+            state = self.gate.restore(Path(checkpoint).parent)
         if direct:
             from .rank_direct import DIRECT, direct_state
             from .refine import read

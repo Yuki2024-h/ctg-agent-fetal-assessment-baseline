@@ -8,6 +8,10 @@ It can run before teammates finish Tasks 1 and 2. Task 4 is unchanged.
 On a reused development split, [chase](task3/results/chase.json) reached AUROC 0.84830
 versus 0.83723 for the released checkpoint and 0.84457 for [V5](task3/V5.md).
 The public networks may have seen these records. These are local research scores.
+The [V8 single-window kernel](task3/V8.md) reached 0.85130 (+1.68%).
+Use `--task3-model tangent` with the deep, joint and future weights in the same folder.
+A separate training study reached 0.87983 with two overlapping windows. This uses 30 minutes of evidence
+and is isolated from the competition runner pending clarification of the input rules.
 The [V7 conditional blend](task3/results/gate.json) reached 0.85064 (+1.60%).
 Run it with `--task3-model gate` and keep the deep, joint and future weights in the same folder.
 The [V7 joint readout](task3/results/joint.json) reached 0.84923 on that same split
@@ -15,7 +19,7 @@ The [V7 joint readout](task3/results/joint.json) reached 0.84923 on that same sp
 Use `--task3-model joint` for this lightweight readout, which also loads the public flow weights.
 Use `--task3-model deep` for the [calibration-selected V7 ensemble](task3/results/deep.json)
 at 0.84870. The [future student](task3/results/future.json) at 0.84902 uses a second
-view only in training. Run it with `--task3-model future`. None met the 5% or 15% relative AUROC target.
+view only in training. Run it with `--task3-model future`. No single-window model met the 5% or 15% relative AUROC target.
 Use `--task3-model pooled` for the exploratory pooled variant, `rank` or `rank_direct`
 for V5 and `focus` for [V4](task3/V4.md).
 Use `--task3-operating-point neutral` for unshifted scores or `recall` for higher sensitivity.
