@@ -52,15 +52,33 @@ class Ensemble:
 class RiskModel:
     """Native FHR model. Task 4 reconstructed FHR needs separate validation."""
 
-    def __init__(self, checkpoint=None, device="cpu", operating_point=None, direct=False):
+    def __init__(
+        self, checkpoint=None, device="cpu", operating_point=None, direct=False
+    ):
         if checkpoint is None:
-            checkpoint = DEFAULT_MODEL.with_name("task3_rank.pt") if direct else DEFAULT_MODEL
+            checkpoint = (
+                DEFAULT_MODEL.with_name("task3_rank.pt") if direct else DEFAULT_MODEL
+            )
         state = torch.load(checkpoint, map_location="cpu", weights_only=True)
         if direct:
             from .rank_direct import DIRECT, direct_state
             from .refine import read
 
             state = direct_state(state, read(DIRECT)["recipe"])
+        if operating_point is not None and operating_point not in state.get(
+            "operating_points", {}
+        ):
+            raise ValueError("Unsupported operating point for this checkpoint")
+        self.compact = None
+        if state["format"] == 4:
+            from .deep_ensemble import Compact
+
+            self.compact = Compact(state, device)
+            self.names = state["names"]
+            self.segmented = False
+            self.prior = state["prior"]
+            self.shift = state["operating_points"][operating_point or "balanced"]
+            return
         self.events = None
         expected = BRANCHES
         if state["format"] in (2, 3):
@@ -72,7 +90,11 @@ class RiskModel:
             if self.events.native is not None:
                 expected = (*expected, "public_native")
             if state["format"] == 3:
-                expected = (*expected, *state["extension"]["experts"])
+                expected = (
+                    *expected,
+                    *state["extension"]["experts"],
+                    *state["extension"].get("deep", {}),
+                )
         if state["format"] not in (1, 2, 3) or tuple(state["branches"]) != expected:
             raise ValueError("Unsupported Task 3 checkpoint")
         self.ensemble = Ensemble(state["models"], device)
@@ -89,14 +111,14 @@ class RiskModel:
         if self.local is not None:
             self.cutoff = state["cutoff"]
         if operating_point is not None:
-            if operating_point not in state.get("operating_points", {}):
-                raise ValueError("Unsupported operating point for this checkpoint")
             self.shift = state["operating_points"][operating_point]
         self.prior = state["prior"]
 
     def predict(self, waves, probabilities=None):
         if self.segmented != (probabilities is not None):
-            raise ValueError("Task 2 input must match checkpoint training configuration")
+            raise ValueError(
+                "Task 2 input must match checkpoint training configuration"
+            )
         if probabilities is None:
             probabilities = [None] * len(waves)
         if not len(waves) or len(waves) != len(probabilities):
@@ -109,6 +131,9 @@ class RiskModel:
             features.append(list(f.values()))
             tokens.append(t)
         x = np.asarray(features, dtype=np.float32)
+        if self.compact is not None:
+            log_odds = self.compact.logits(waves, x)
+            return self._output(log_odds, x)
         sequence = np.stack(tokens)
         logits = self.ensemble.logits(x, sequence, waves)
         if self.events is not None:
@@ -125,12 +150,17 @@ class RiskModel:
             if self.local is not None:
                 weights = np.asarray(self.local["blend"])
                 local = adjusted_margin(
-                    logits @ weights[:-1] + weights[-1], alignment, self.local["correction"]
+                    logits @ weights[:-1] + weights[-1],
+                    alignment,
+                    self.local["correction"],
                 )
                 quiet = x[:, self.names.index("level_std")] <= self.cutoff
                 log_odds = np.where(quiet, 0.5 * (log_odds + local), log_odds)
         else:
             log_odds = logits @ self.blend[:-1] + self.blend[-1]
+        return self._output(log_odds, x)
+
+    def _output(self, log_odds, x):
         log_odds += self.shift
         p = risk_probability(log_odds, x[:, self.names.index("coverage")], self.prior)
         if not np.isfinite(p).all():

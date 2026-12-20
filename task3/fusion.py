@@ -178,7 +178,14 @@ class WindowEvents(EventPredictors):
             raise ValueError(
                 "Task 2 checkpoint differs from the event-model training source"
             )
-        self.segmenter = Task2Tool(device).model
+        self.deep = None
+        if state.get("deep"):
+            from .deep_ensemble import Inference
+
+            self.deep = Inference(state["deep"], device)
+        self.segmenter = (
+            self.deep.extractor.unet if self.deep else Task2Tool(device).model
+        )
         states = state.get("experts", {})
         self.additional = Additional(states, device) if states else None
         self.native = None
@@ -186,12 +193,22 @@ class WindowEvents(EventPredictors):
             native = CHECKPOINTS["task3_native"]
             if hashlib.sha256(native.read_bytes()).hexdigest() != state["task3_sha256"]:
                 raise ValueError("Unexpected upstream native checkpoint")
-            self.native = Task3Tool(device, native).model
+            self.native = (
+                self.deep.extractor.risk[0]
+                if self.deep
+                else Task3Tool(device, native).model
+            )
 
     @torch.inference_mode()
     def predict(self, waves, base, tokens, base_names):
-        filled = np.stack([fill_fhr(w)[0] for w in waves])
-        p = segment(self.segmenter, filled)
+        deep_maps = None
+        native_score = None
+        filled = None
+        if self.deep is not None:
+            deep_maps, p, native_score = self.deep.extractor.forward(waves)
+        else:
+            filled = np.stack([fill_fhr(w)[0] for w in waves])
+            p = segment(self.segmenter, filled)
         values, detail = [], []
         for wave, prob in zip(waves, p.cpu().numpy(), strict=True):
             f, t = select_signal(wave, prob)
@@ -204,10 +221,15 @@ class WindowEvents(EventPredictors):
         sequence = np.concatenate([tokens, np.stack(detail)], axis=1)
         logits = self.logits(features, sequence, alignment)
         if self.native is not None:
-            raw = torch.from_numpy(standardized(filled)[:, None]).to(self.device)
-            score = self.native(raw, p).flatten().cpu().numpy()
-            logits = np.column_stack([logits, risk_logit(score)])
+            if native_score is None:
+                raw = torch.from_numpy(standardized(filled)[:, None]).to(self.device)
+                native_score = self.native(raw, p).flatten().cpu().numpy()
+            logits = np.column_stack([logits, risk_logit(native_score)])
         if self.additional is not None:
             new = self.additional.logits(waves, features, sequence, alignment)
             logits = np.column_stack([logits, new])
+        if self.deep is not None:
+            logits = np.column_stack(
+                [logits, self.deep.predict(deep_maps, features, alignment)]
+            )
         return logits, alignment

@@ -102,7 +102,7 @@ def main() -> None:
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cuda" if torch.cuda.is_available() else "cpu")
     parser.add_argument("--task1-batch-size", type=int, default=32)
     parser.add_argument("--task3-model",
-                        choices=("chase", "pooled", "rank", "rank_direct", "focus", "combined", "refined", "hybrid", "events", "multiscale", "baseline"),
+                        choices=("chase", "deep", "joint", "pooled", "rank", "rank_direct", "focus", "combined", "refined", "hybrid", "events", "multiscale", "baseline"),
                         default="chase", help="Standalone Task 3 only")
     parser.add_argument("--task3-operating-point", choices=("neutral", "balanced", "recall"))
     parser.add_argument("--agent", choices=("qwen", "rule"), default="qwen")
@@ -110,8 +110,8 @@ def main() -> None:
     parser.add_argument("--llm-device", choices=("cpu", "cuda"))
     parser.add_argument("--lora-adapter", type=Path)
     args = parser.parse_args()
-    if args.task3_operating_point and (args.task != "task3" or args.task3_model not in ("chase", "pooled", "rank", "rank_direct", "focus")):
-        parser.error("--task3-operating-point requires standalone Task 3 with chase, pooled, rank, rank_direct or focus")
+    if args.task3_operating_point and (args.task != "task3" or args.task3_model not in ("chase", "deep", "joint", "pooled", "rank", "rank_direct", "focus")):
+        parser.error("--task3-operating-point requires standalone Task 3 with chase, deep, joint, pooled, rank, rank_direct or focus")
     if args.manifest is None:
         args.manifest = args.input_root / args.task / "manifests" / DEFAULT_MANIFESTS[args.task]
     if not args.manifest.is_file():

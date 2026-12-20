@@ -8,6 +8,11 @@ It can run before teammates finish Tasks 1 and 2. Task 4 is unchanged.
 On a reused development split, [chase](task3/results/chase.json) reached AUROC 0.84830
 versus 0.83723 for the released checkpoint and 0.84457 for [V5](task3/V5.md).
 The public networks may have seen these records. These are local research scores.
+The [V7 joint readout](task3/results/joint.json) reached 0.84923 on that same split
+(+1.43% relative to the public replay). It was picked after inspecting individual results.
+Use `--task3-model joint` for this lightweight readout, which also loads the public flow weights.
+Use `--task3-model deep` for the [calibration-selected V7 ensemble](task3/results/deep.json)
+at 0.84870. Neither met the 5% or 15% relative AUROC target.
 Use `--task3-model pooled` for the exploratory pooled variant, `rank` or `rank_direct`
 for V5 and `focus` for [V4](task3/V4.md).
 Use `--task3-operating-point neutral` for unshifted scores or `recall` for higher sensitivity.
