@@ -2,13 +2,14 @@
 
 ## Task 3 branch
 
-Standalone Task 3 now uses the [combined ensemble](task3/README.md) by default.
+Standalone Task 3 uses the [focus ensemble](task3/README.md) with the balanced setting by default.
 It takes one FHR window and runs the released Task 2 segmenter and Task 3 classifier locally.
-It can run before teammates finish Tasks 1 and 2. The [grouped comparison](task3/results/replay.json)
-uses a previously evaluated split of the training data that also informed the deployment choice.
-The official weights may have seen these records. The [experiments](task3/results/refinement.json)
-cover masked pretraining, teacher distillation, noise correction and time-dependent features.
-Use `--task3-model hybrid` to run v2 or `--task3-model refined` for the calibration-selected variant.
+It can run before teammates finish Tasks 1 and 2. The [experiments](task3/results/quiet.json)
+compare low-variability specialists, multi-instance attention and long-context prediction on
+a reused development split. The official weights may have seen these records. The default
+raises F1 with more false alarms. See the [fixed alert count comparison](task3/results/quiet_replay.json).
+Use `--task3-operating-point neutral` for unshifted scores or `recall` for higher sensitivity.
+Use `--task3-model combined` for [v3](task3/V3.md), `refined` for its alternative or `hybrid` for v2.
 Use `--task3-model events` to exclude the released Task 3 classifier or `--task3-model multiscale` for v1.
 The remaining sections describe the upstream baseline. Append `--task3-model baseline`
 to the original Task 3 command to reproduce it. Task 4 still uses the upstream flow checkpoint.

@@ -88,7 +88,7 @@ class ResearchTest(unittest.TestCase):
 
     def test_models_and_archive(self):
         r = read(RESULTS / "refinement.json")
-        self.assertEqual(DEFAULT_MODEL.name, "task3_combined.pt")
+        combined = DEFAULT_MODEL.with_name("task3_combined.pt")
         digests = read(RESULTS / "replay.json")["checkpoint_sha256"]
         for name in ("combined", "refined"):
             for part, where in (
@@ -115,7 +115,7 @@ class ResearchTest(unittest.TestCase):
                 self.assertAlmostEqual(p[0]["risk_probability"], one["risk_probability"], places=5)
                 if name == "all":
                     self.assertEqual(p, RiskModel(RESULTS / "combined_eval.pt").predict(self.x))
-        native = RiskModel()
+        native = RiskModel(combined)
         for x in (np.full(4800, np.nan), np.zeros(4800)):
             self.assertEqual(native.run(x)["risk_probability"], native.prior)
 

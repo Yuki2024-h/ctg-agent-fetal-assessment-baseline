@@ -1,0 +1,32 @@
+{
+  "n": 5260,
+  "diagnostic": "Per-slice top k with k equal to the focus alert count. No model tuning.",
+  "slices": {
+    "all": {
+      "alerts": 2605,
+      "true_positive_at_budget": {
+        "public": 2015.0,
+        "v3": 2031.0,
+        "balanced": 2026.0
+      }
+    },
+    "quiet": {
+      "alerts": 546,
+      "true_positive_at_budget": {
+        "public": 337.0,
+        "v3": 350.0,
+        "balanced": 343.0
+      }
+    },
+    "active": {
+      "alerts": 2059,
+      "true_positive_at_budget": {
+        "public": 1676.0,
+        "v3": 1684.0,
+        "balanced": 1683.0
+      }
+    }
+  },
+  "max_abs_error": 7.686327263556336e-08,
+  "class_disagreements": 0
+}

@@ -102,13 +102,16 @@ def main() -> None:
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cuda" if torch.cuda.is_available() else "cpu")
     parser.add_argument("--task1-batch-size", type=int, default=32)
     parser.add_argument("--task3-model",
-                        choices=("combined", "refined", "hybrid", "events", "multiscale", "baseline"),
-                        default="combined", help="Standalone Task 3 only")
+                        choices=("focus", "combined", "refined", "hybrid", "events", "multiscale", "baseline"),
+                        default="focus", help="Standalone Task 3 only")
+    parser.add_argument("--task3-operating-point", choices=("neutral", "balanced", "recall"))
     parser.add_argument("--agent", choices=("qwen", "rule"), default="qwen")
     parser.add_argument("--llm-model", type=Path)
     parser.add_argument("--llm-device", choices=("cpu", "cuda"))
     parser.add_argument("--lora-adapter", type=Path)
     args = parser.parse_args()
+    if args.task3_operating_point and (args.task != "task3" or args.task3_model != "focus"):
+        parser.error("--task3-operating-point requires standalone Task 3 with the focus model")
     if args.manifest is None:
         args.manifest = args.input_root / args.task / "manifests" / DEFAULT_MANIFESTS[args.task]
     if not args.manifest.is_file():
@@ -118,6 +121,7 @@ def main() -> None:
         torch.set_num_threads(min(4, torch.get_num_threads()))
         predict_manifest(args.manifest, args.input_root, args.output_root,
                          model=PROJECT_ROOT / "checkpoints" / f"task3_{args.task3_model}.pt",
+                         operating_point=args.task3_operating_point,
                          device=str(device_from_name(args.device)))
         return
     prepare_output(args.output_root)

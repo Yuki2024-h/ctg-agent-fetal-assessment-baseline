@@ -13,7 +13,7 @@ from .patch import PatchNet, patches
 from .temporal import TemporalNet
 from .trees import predict_trees
 
-DEFAULT_MODEL = Path(__file__).resolve().parents[1] / "checkpoints" / "task3_combined.pt"
+DEFAULT_MODEL = Path(__file__).resolve().parents[1] / "checkpoints" / "task3_focus.pt"
 BRANCHES = ("trees", "temporal", "patch")
 
 
@@ -52,7 +52,7 @@ class Ensemble:
 class RiskModel:
     """Native FHR model. Task 4 reconstructed FHR needs separate validation."""
 
-    def __init__(self, checkpoint=DEFAULT_MODEL, device="cpu"):
+    def __init__(self, checkpoint=DEFAULT_MODEL, device="cpu", operating_point=None):
         state = torch.load(checkpoint, map_location="cpu", weights_only=True)
         self.events = None
         expected = BRANCHES
@@ -73,6 +73,13 @@ class RiskModel:
         self.segmented = state["segmented"]
         self.blend = np.array(state["blend"])
         self.shift = state["shift"]
+        self.local = state.get("local")
+        if self.local is not None:
+            self.cutoff = state["cutoff"]
+        if operating_point is not None:
+            if operating_point not in state.get("operating_points", {}):
+                raise ValueError("Unsupported operating point for this checkpoint")
+            self.shift = state["operating_points"][operating_point]
         self.prior = state["prior"]
 
     def predict(self, waves, probabilities=None):
@@ -100,6 +107,13 @@ class RiskModel:
             log_odds = adjusted_margin(
                 logits @ self.blend[:-1] + self.blend[-1], alignment, self.correction
             )
+            if self.local is not None:
+                weights = np.asarray(self.local["blend"])
+                local = adjusted_margin(
+                    logits @ weights[:-1] + weights[-1], alignment, self.local["correction"]
+                )
+                quiet = x[:, self.names.index("level_std")] <= self.cutoff
+                log_odds = np.where(quiet, 0.5 * (log_odds + local), log_odds)
         else:
             log_odds = logits @ self.blend[:-1] + self.blend[-1]
         log_odds += self.shift

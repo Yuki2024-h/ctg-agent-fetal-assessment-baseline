@@ -22,11 +22,12 @@ def predict_manifest(
     device="cpu",
     batch_size=16,
     seg_root=None,
+    operating_point=None,
 ):
     if batch_size <= 0:
         raise ValueError("Batch size must be positive")
     rows = read_rows(manifest, input_root)
-    predictor = RiskModel(model, device)
+    predictor = RiskModel(model, device, operating_point)
     if predictor.segmented != (seg_root is not None):
         raise ValueError("Provide --seg-root only for a model trained with Task 2 inputs")
     target = Path(output_root) / "task3" / "classification.jsonl"
@@ -58,6 +59,7 @@ def main():
     parser.add_argument("--output-root", type=Path, default=Path("output"))
     parser.add_argument("--model", type=Path, default=DEFAULT_MODEL)
     parser.add_argument("--seg-root", type=Path)
+    parser.add_argument("--operating-point", choices=("neutral", "balanced", "recall"))
     parser.add_argument("--batch-size", type=int, default=16)
     parser.add_argument("--device", choices=["cpu", "cuda"], default="cpu")
     args = parser.parse_args()
@@ -71,6 +73,7 @@ def main():
             args.device,
             args.batch_size,
             args.seg_root,
+            args.operating_point,
         )
     )
 

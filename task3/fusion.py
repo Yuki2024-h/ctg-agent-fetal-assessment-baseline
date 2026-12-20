@@ -70,6 +70,7 @@ class Additional:
         from . import distill, noise, trajectory, wave_ssl
 
         self.models = {}
+        self.context = set()
         constructors = {
             "ssl": wave_ssl.Predictor,
             "distill": distill.Predictor,
@@ -78,13 +79,20 @@ class Additional:
         for name, state in states.items():
             if name == "trajectory":
                 self.models[name] = trajectory.Predictor(state)
-            else:
+            elif name in constructors:
                 self.models[name] = constructors[name](state, device)
+            else:
+                from .quiet_scores import MODELS
+
+                self.models[name] = MODELS[name.split("_")[0]](state, device)
+                self.context.add(name)
 
     def logits(self, waves, features, tokens, alignment):
         return np.column_stack(
             [
-                model.logits(features if name == "trajectory" else waves, tokens, alignment)
+                model.logits(waves, features, tokens, alignment)
+                if name in self.context
+                else model.logits(features if name == "trajectory" else waves, tokens, alignment)
                 for name, model in self.models.items()
             ]
         )

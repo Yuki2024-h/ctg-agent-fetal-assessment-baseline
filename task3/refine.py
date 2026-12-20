@@ -52,12 +52,14 @@ def load_states(data, full=False):
     return base, experts
 
 
-def forward(d, ids, base, experts):
+def forward(d, ids, base, experts, control_state=None):
     """Use the same float32 sequences as production for every evaluation branch."""
     old = Ensemble(base["models"])
     events = EventPredictors(base["extension"], "cpu")
     extra = Additional(experts, "cpu")
-    control = WavePredictor(weights(ROOT / "dev_ssl_control.pt"))
+    if control_state is None:
+        control_state = weights(ROOT / "dev_ssl_control.pt")
+    control = WavePredictor(control_state)
     native = np.load(UPGRADE / "public.npy")
     with np.load(CACHE) as source:
         tokens = source["tokens"]
