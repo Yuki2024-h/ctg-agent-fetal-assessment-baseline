@@ -2,14 +2,19 @@
 
 ## Standalone Task 3 on this branch
 
-The default Task 3 runner uses `checkpoints/task3_focus.pt` with the released
+The default Task 3 runner uses `checkpoints/task3_rank.pt` with the released
 `task2_light_unet.pt` and `task3_fused_native.pt` on a single 20-minute FHR signal.
-The selected model combines multi-instance attention, a bidirectional recurrent network,
-trajectory features, a waveform patch encoder and the released native classifier.
-The low-variability specialists and auxiliary prediction of unobserved context were
-tested separately. Inference requires no adjacent windows, labels or teacher inputs.
-The balanced setting adds 0.20 to the log odds before applying the 0.5 cutoff.
-This reduces misses and increases false positives on a reused local development split.
+The ensemble learns phase-specific ranking weights for 21 branches. It includes group
+supervision over three ten-minute segments, a mixture over unobserved context states,
+cross-scale gating and event-aligned descriptors. Six branches average shifted views
+within the same window. Inference requires no adjacent windows, labels or teacher inputs.
+The balanced setting keeps the previous 0.20 logit offset and 0.5 decision threshold.
+On the reused development split AUROC and average precision increased slightly over v4,
+while F1 and normalized MCC decreased. The paired AUROC interval includes zero.
+The exploratory `rank_direct` option disables the shifts and loads a separate set of
+calibration-fitted coefficients from `checkpoints/task3_rank_direct.json`. It performed
+better on the reused holdout and worse on calibration folds than the default ensemble.
+The exploratory variant was selected after reviewing holdout ablations.
 The output is a competition score and cannot be interpreted as calibrated clinical risk.
 The low-variability subgroup uses a training-set median for this analysis only.
 The events variant omits the released Task 3 classifier. Both use a local sampling

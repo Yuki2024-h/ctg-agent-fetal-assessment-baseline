@@ -63,6 +63,42 @@ class EventPredictors:
         return np.column_stack([tree, neural, timed])
 
 
+class ShiftAverage:
+    def __init__(self, model, radius):
+        self.model = model
+        self.radius = radius
+
+    def logits(self, waves, features, tokens, alignment):
+        from .scales import average_shifts
+
+        return average_shifts(
+            tokens,
+            self.radius,
+            lambda view: self.model.logits(waves, features, view, alignment),
+        )
+
+
+def context_predictor(name, state, device="cpu"):
+    """Build an expert that consumes the current waveform and its two feature views."""
+    from . import label_process, latent, mil, outside, scales, specialist, trigger
+
+    constructors = {
+        "mil": mil.Predictor,
+        "latent": latent.Predictor,
+        "simple": specialist.Predictor,
+        "specialist": specialist.Predictor,
+        "label_process": label_process.Predictor,
+        "outside": outside.Predictor,
+        "scales": scales.Predictor,
+        "trigger": trigger.Predictor,
+    }
+    family = name.removesuffix("_control")
+    model = constructors[family](state, device)
+    if family != "scales" and state.get("radius", 0):
+        return ShiftAverage(model, state["radius"])
+    return model
+
+
 class Additional:
     """Single-record predictors. Training-only teachers are absent at inference."""
 
@@ -82,9 +118,7 @@ class Additional:
             elif name in constructors:
                 self.models[name] = constructors[name](state, device)
             else:
-                from .quiet_scores import MODELS
-
-                self.models[name] = MODELS[name.split("_")[0]](state, device)
+                self.models[name] = context_predictor(name, state, device)
                 self.context.add(name)
 
     def logits(self, waves, features, tokens, alignment):

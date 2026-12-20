@@ -2,12 +2,15 @@
 
 ## Task 3 branch
 
-Standalone Task 3 uses the [focus ensemble](task3/README.md) with the balanced setting by default.
+Standalone Task 3 uses the [rank ensemble](task3/README.md) with the balanced setting by default.
 It takes one FHR window and runs the released Task 2 segmenter and Task 3 classifier locally.
-It can run before teammates finish Tasks 1 and 2. The [experiments](task3/results/quiet.json)
-compare low-variability specialists, multi-instance attention and long-context prediction on
-a reused development split. The official weights may have seen these records. The default
-raises F1 with more false alarms. See the [fixed alert count comparison](task3/results/quiet_replay.json).
+It can run before teammates finish Tasks 1 and 2. The [experiments](task3/results/rank.json)
+cover group supervision, missing context, cross-scale features and pairwise ranking.
+On a reused development split the new model slightly increases AUROC and average precision
+over [v4](task3/V4.md) with lower F1. The official weights may have seen these records.
+See the [fixed alert count comparison](task3/results/rank_replay.json). Select v4 with `--task3-model focus`.
+The exploratory `--task3-model rank_direct` option reuses the networks with a single view.
+It scored highest on the reused holdout and was identified after inspecting ablations.
 Use `--task3-operating-point neutral` for unshifted scores or `recall` for higher sensitivity.
 Use `--task3-model combined` for [v3](task3/V3.md), `refined` for its alternative or `hybrid` for v2.
 Use `--task3-model events` to exclude the released Task 3 classifier or `--task3-model multiscale` for v1.

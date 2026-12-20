@@ -107,9 +107,10 @@ class QuietTest(unittest.TestCase):
 
     def test_released_models_and_single_window_inference(self):
         report = read(RESULTS / "quiet.json")
+        focus = DEFAULT_MODEL.with_name("task3_focus.pt")
         for name, path in (
             ("eval", RESULTS / "focus_eval.pt"),
-            ("full", DEFAULT_MODEL),
+            ("full", focus),
             ("study", RESULTS / "quiet_study.pt"),
         ):
             self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), report["models"][name])
@@ -118,13 +119,13 @@ class QuietTest(unittest.TestCase):
             self.assertEqual(set(study[part]), set(report["single_holdout"]))
         x = np.random.default_rng(61).normal(132, 3, (2, 4800))
         x[1] = np.nan
-        default = RiskModel()
+        default = RiskModel(focus)
         result = default.predict(x)
         self.assertEqual(result[1]["risk_probability"], default.prior)
         p = result[0]["risk_probability"]
         shifts = report["operating_points"]
         for name, shift in shifts.items():
-            model = RiskModel(operating_point=name)
+            model = RiskModel(focus, operating_point=name)
             q = model.run(x[0])["risk_probability"]
             self.assertAlmostEqual(logit(q) - logit(p), shift - shifts["balanced"], places=5)
         with self.assertRaises(ValueError):

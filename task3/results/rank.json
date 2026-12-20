@@ -1,0 +1,1084 @@
+{
+  "choice": "phase_rank",
+  "operating_points": {
+    "neutral": 0.0,
+    "balanced": 0.2,
+    "recall": 0.6
+  },
+  "cutoff": 7.5268754959106445,
+  "selection": "Group-disjoint 5-fold calibration. Require AUROC >= V4. Utility is 75% overall AUROC, 20% quiet AUROC, 2.5% precision in top half overall and 2.5% precision in top fifth of quiet windows.",
+  "release_rule": "Promote only if held-out overall AUROC increases vs focus and quiet AUROC loses at most 0.001. Otherwise keep focus.",
+  "cv": {
+    "focus": {
+      "all": {
+        "auroc": 0.8579736910316226,
+        "k": 1315,
+        "precision_at_k": 0.7802281368821293
+      },
+      "quiet": {
+        "auroc": 0.7529389617541612,
+        "k": 258,
+        "precision_at_k": 0.6317829457364341
+      }
+    },
+    "focus_average": {
+      "all": {
+        "auroc": 0.8583150503591794,
+        "k": 1315,
+        "precision_at_k": 0.782509505703422
+      },
+      "quiet": {
+        "auroc": 0.7537425402070198,
+        "k": 258,
+        "precision_at_k": 0.627906976744186
+      }
+    },
+    "proposed": {
+      "all": {
+        "auroc": 0.8588681681848478,
+        "k": 1315,
+        "precision_at_k": 0.7832699619771863
+      },
+      "quiet": {
+        "auroc": 0.7562488058711802,
+        "k": 258,
+        "precision_at_k": 0.6317829457364341
+      }
+    },
+    "controls": {
+      "all": {
+        "auroc": 0.8593269782640894,
+        "k": 1315,
+        "precision_at_k": 0.782509505703422
+      },
+      "quiet": {
+        "auroc": 0.7555716645874777,
+        "k": 258,
+        "precision_at_k": 0.6395348837209303
+      }
+    },
+    "unaveraged": {
+      "all": {
+        "auroc": 0.8576230745019625,
+        "k": 1315,
+        "precision_at_k": 0.7847908745247149
+      },
+      "quiet": {
+        "auroc": 0.7515650111826652,
+        "k": 258,
+        "precision_at_k": 0.6434108527131783
+      }
+    },
+    "averaged": {
+      "all": {
+        "auroc": 0.8591157983411094,
+        "k": 1315,
+        "precision_at_k": 0.782509505703422
+      },
+      "quiet": {
+        "auroc": 0.7557739640581274,
+        "k": 258,
+        "precision_at_k": 0.6434108527131783
+      }
+    },
+    "rank": {
+      "all": {
+        "auroc": 0.8586396310079242,
+        "k": 1315,
+        "precision_at_k": 0.782509505703422
+      },
+      "quiet": {
+        "auroc": 0.7547596569900087,
+        "k": 258,
+        "precision_at_k": 0.6395348837209303
+      }
+    },
+    "phase_rank": {
+      "all": {
+        "auroc": 0.8598442244316078,
+        "k": 1315,
+        "precision_at_k": 0.7863117870722434
+      },
+      "quiet": {
+        "auroc": 0.7582380839992358,
+        "k": 258,
+        "precision_at_k": 0.6472868217054264
+      }
+    }
+  },
+  "recipe": {
+    "names": [
+      "trees",
+      "temporal",
+      "patch",
+      "event_trees",
+      "evidence_net",
+      "interval_net",
+      "public_native",
+      "ssl",
+      "distill",
+      "noise",
+      "trajectory",
+      "mil_control",
+      "latent_control",
+      "label_process",
+      "outside",
+      "scales",
+      "trigger",
+      "label_process_control",
+      "outside_control",
+      "scales_control",
+      "trigger_control"
+    ],
+    "average": true,
+    "rule": "phase",
+    "correction": [
+      0.0,
+      0.0
+    ],
+    "phase_blend": [
+      0.03826572306987001,
+      0.02170664360044206,
+      -0.02075669592050678,
+      0.04305910211708232,
+      0.03521105760680927,
+      0.001378509970292168,
+      0.05460377388043167,
+      -0.02270807022235242,
+      -0.002039956768178128,
+      -0.0019726255403036946,
+      0.02073769133806787,
+      -0.009442792553465338,
+      -0.0168517374388179,
+      0.004936303925682487,
+      0.010105594624297377,
+      -0.02826642201831883,
+      0.006928846338591911,
+      -0.002626594943621646,
+      0.00891586205644533,
+      -0.010985735823138745,
+      0.021038445711955258,
+      0.012084824138168849
+    ],
+    "blend": [
+      0.0,
+      0.0,
+      0.023587801888896535,
+      0.0,
+      0.0,
+      0.0,
+      0.3159751680952789,
+      0.0,
+      0.0,
+      0.0,
+      0.08648982630025068,
+      0.12070056804891655,
+      0.20001592874661145,
+      0.0,
+      0.0,
+      0.11666925565264934,
+      0.0,
+      0.0,
+      0.0,
+      0.11960360793479616,
+      0.0,
+      -0.043440010499915284
+    ]
+  },
+  "calibration_single_auroc": {
+    "label_process": {
+      "all": 0.8456807052136562,
+      "quiet": 0.7333973948323724
+    },
+    "outside": {
+      "all": 0.8496965952010664,
+      "quiet": 0.7421777538015443
+    },
+    "scales": {
+      "all": 0.8264239891135303,
+      "quiet": 0.7169718017015633
+    },
+    "trigger": {
+      "all": 0.8499529039842998,
+      "quiet": 0.7409976735560875
+    },
+    "label_process_control": {
+      "all": 0.8463998741020514,
+      "quiet": 0.7337148926126976
+    },
+    "outside_control": {
+      "all": 0.8497046952529068,
+      "quiet": 0.7402334311114108
+    },
+    "scales_control": {
+      "all": 0.8238794156854032,
+      "quiet": 0.7119789383773335
+    },
+    "trigger_control": {
+      "all": 0.8500906048655854,
+      "quiet": 0.7406829854906324
+    },
+    "mil_control_avg": {
+      "all": 0.8544223968747686,
+      "quiet": 0.7431049597086887
+    },
+    "latent_control_avg": {
+      "all": 0.8535273411464119,
+      "quiet": 0.7536161030378637
+    },
+    "label_process_avg": {
+      "all": 0.8462251444123529,
+      "quiet": 0.7328242129988649
+    },
+    "label_process_control_avg": {
+      "all": 0.8468835629119454,
+      "quiet": 0.7331051844858784
+    },
+    "scales_avg": {
+      "all": 0.8450946086054951,
+      "quiet": 0.7453611607494072
+    },
+    "scales_control_avg": {
+      "all": 0.8470409353477005,
+      "quiet": 0.7453499218899267
+    },
+    "mil_control": {
+      "all": 0.8547921063837666,
+      "quiet": 0.7453555413196669
+    },
+    "latent_control": {
+      "all": 0.8427484864474561,
+      "quiet": 0.7473504388774627
+    }
+  },
+  "models": {
+    "eval": "2011b3b29c64a8dc69550d1c177f1a3ed0e7676f0c64ed03856f3b5ba71bc418",
+    "full": "02bf89b5002c36272b80d04fee598d1ae093cafcb803b46ed825477aa2db94e1",
+    "study": "22b2ad83e33b7a4752f1e999e3bf6db12acf9776142aec9c287fc463b6f94ae4"
+  },
+  "dev_hashes": {
+    "label_process": "b95bad996a489bc3ed7fb4b6e61bbafab296823dd776e51763464fe1091d5ea4",
+    "outside": "e180ae519324ded2c5cd9d7113828982a74d98a2b055304f81cad97d5dcfca79",
+    "scales": "56ed4adc321709dab0bdb0d6e0105f7462432690c031f69b7fdeafd836e885b8",
+    "trigger": "2f02b73f24f0fde58f096e67e8c8554116fe47640b06ae1cfd06885586b6278e",
+    "label_process_control": "e7bf5995dc045b9e28ab37a34d41be6ff36a6a19ce4092abebce2e3304899cf5",
+    "outside_control": "26673392548369b446b438cd065562fa162d50e5914506d87db5031029cd7ce7",
+    "scales_control": "004d455ca14360b072ec8a8868e55b56445c580029845f3f12464eeec0d5742a",
+    "trigger_control": "12becb1e89ada51027bd924d78cf952c66b8e4a04f634ae699dcbd9cfca680e8"
+  },
+  "n": {
+    "all": {
+      "windows": 5260,
+      "positive": 2708,
+      "groups": 2630
+    },
+    "quiet": {
+      "windows": 2656,
+      "positive": 842,
+      "groups": 1637
+    },
+    "active": {
+      "windows": 2604,
+      "positive": 1866,
+      "groups": 1611
+    },
+    "early": {
+      "windows": 2630,
+      "positive": 1354,
+      "groups": 2630
+    },
+    "late": {
+      "windows": 2630,
+      "positive": 1354,
+      "groups": 2630
+    }
+  },
+  "holdout": {
+    "public": {
+      "all": {
+        "auroc": 0.8372337651588466,
+        "f1": 0.747016706443914,
+        "normalized_mcc": 0.7618626432611821,
+        "brier": 0.16327403605860394,
+        "tp": 1878,
+        "tn": 2110,
+        "fp": 442,
+        "fn": 830
+      },
+      "quiet": {
+        "auroc": 0.7327499626813881,
+        "f1": 0.44881889763779526,
+        "normalized_mcc": 0.664305094027137,
+        "brier": 0.1819608226472578,
+        "tp": 285,
+        "tn": 1671,
+        "fp": 143,
+        "fn": 557
+      },
+      "active": {
+        "auroc": 0.8376496251564873,
+        "f1": 0.8477913783927621,
+        "normalized_mcc": 0.7267582215587476,
+        "brier": 0.14421408783300307,
+        "tp": 1593,
+        "tn": 439,
+        "fp": 299,
+        "fn": 273
+      },
+      "early": {
+        "auroc": 0.8055830165352398,
+        "f1": 0.7060728744939271,
+        "normalized_mcc": 0.7289345868477984,
+        "brier": 0.18181587904915222,
+        "tp": 872,
+        "tn": 1032,
+        "fp": 244,
+        "fn": 482
+      },
+      "late": {
+        "auroc": 0.8688218583738881,
+        "f1": 0.7865519937451134,
+        "normalized_mcc": 0.7948286108895861,
+        "brier": 0.14473219306805568,
+        "tp": 1006,
+        "tn": 1078,
+        "fp": 198,
+        "fn": 348
+      }
+    },
+    "focus": {
+      "all": {
+        "auroc": 0.8437400156508291,
+        "f1": 0.7626576322228497,
+        "normalized_mcc": 0.7605334904323646,
+        "brier": 0.16041683969576798,
+        "tp": 2026,
+        "tn": 1973,
+        "fp": 579,
+        "fn": 682
+      },
+      "quiet": {
+        "auroc": 0.7386983530052613,
+        "f1": 0.4942363112391931,
+        "normalized_mcc": 0.6700983126422388,
+        "brier": 0.18049525389179613,
+        "tp": 343,
+        "tn": 1611,
+        "fp": 203,
+        "fn": 499
+      },
+      "active": {
+        "auroc": 0.8515991483601867,
+        "f1": 0.857579617834395,
+        "normalized_mcc": 0.7173729290297802,
+        "brier": 0.13993747406418164,
+        "tp": 1683,
+        "tn": 362,
+        "fp": 376,
+        "fn": 183
+      },
+      "early": {
+        "auroc": 0.8147796150266481,
+        "f1": 0.737518910741301,
+        "normalized_mcc": 0.7365503808323783,
+        "brier": 0.17450874120535184,
+        "tp": 975,
+        "tn": 961,
+        "fp": 315,
+        "fn": 379
+      },
+      "late": {
+        "auroc": 0.8689463009867431,
+        "f1": 0.787560884226302,
+        "normalized_mcc": 0.7845358106019318,
+        "brier": 0.1463249381861841,
+        "tp": 1051,
+        "tn": 1012,
+        "fp": 264,
+        "fn": 303
+      }
+    },
+    "focus_neutral": {
+      "all": {
+        "auroc": 0.8437400156508291,
+        "f1": 0.7545401288810779,
+        "normalized_mcc": 0.7632632071638499,
+        "brier": 0.1593232169110437,
+        "tp": 1932,
+        "tn": 2071,
+        "fp": 481,
+        "fn": 776
+      },
+      "quiet": {
+        "auroc": 0.7386983530052613,
+        "f1": 0.4522144522144522,
+        "normalized_mcc": 0.6624159736420628,
+        "brier": 0.17956696651028206,
+        "tp": 291,
+        "tn": 1660,
+        "fp": 154,
+        "fn": 551
+      },
+      "active": {
+        "auroc": 0.8515991483601867,
+        "f1": 0.8560250391236307,
+        "normalized_mcc": 0.7288388500764771,
+        "brier": 0.13867521424761162,
+        "tp": 1641,
+        "tn": 411,
+        "fp": 327,
+        "fn": 225
+      },
+      "early": {
+        "auroc": 0.8147796150266481,
+        "f1": 0.7236893969255026,
+        "normalized_mcc": 0.7362452403920975,
+        "brier": 0.17329614573221974,
+        "tp": 918,
+        "tn": 1011,
+        "fp": 265,
+        "fn": 436
+      },
+      "late": {
+        "auroc": 0.8689463009867431,
+        "f1": 0.7848297213622291,
+        "normalized_mcc": 0.7902861720619236,
+        "brier": 0.14535028808986766,
+        "tp": 1014,
+        "tn": 1060,
+        "fp": 216,
+        "fn": 340
+      }
+    },
+    "neutral": {
+      "all": {
+        "auroc": 0.8445713212448429,
+        "f1": 0.7518678725914274,
+        "normalized_mcc": 0.7628212554427147,
+        "brier": 0.15892382985457407,
+        "tp": 1912,
+        "tn": 2086,
+        "fp": 466,
+        "fn": 796
+      },
+      "quiet": {
+        "auroc": 0.7402048464437327,
+        "f1": 0.4532710280373832,
+        "normalized_mcc": 0.6638888463651025,
+        "brier": 0.17913392284156396,
+        "tp": 291,
+        "tn": 1663,
+        "fp": 151,
+        "fn": 551
+      },
+      "active": {
+        "auroc": 0.8532177577938694,
+        "f1": 0.8527091004734351,
+        "normalized_mcc": 0.7279876847264676,
+        "brier": 0.13831015590163823,
+        "tp": 1621,
+        "tn": 423,
+        "fp": 315,
+        "fn": 245
+      },
+      "early": {
+        "auroc": 0.8157051207845788,
+        "f1": 0.7155963302752294,
+        "normalized_mcc": 0.7325974901782272,
+        "brier": 0.1729514598532057,
+        "tp": 897,
+        "tn": 1020,
+        "fp": 256,
+        "fn": 457
+      },
+      "late": {
+        "auroc": 0.8701311104216926,
+        "f1": 0.7871267933307483,
+        "normalized_mcc": 0.7930855195000618,
+        "brier": 0.1448961998559425,
+        "tp": 1015,
+        "tn": 1066,
+        "fp": 210,
+        "fn": 339
+      }
+    },
+    "balanced": {
+      "all": {
+        "auroc": 0.8445713212448429,
+        "f1": 0.7599544937428896,
+        "normalized_mcc": 0.759867678448034,
+        "brier": 0.15978879251760053,
+        "tp": 2004,
+        "tn": 1990,
+        "fp": 562,
+        "fn": 704
+      },
+      "quiet": {
+        "auroc": 0.7402048464437327,
+        "f1": 0.4851556842867487,
+        "normalized_mcc": 0.6651008438711375,
+        "brier": 0.1800222754816918,
+        "tp": 335,
+        "tn": 1610,
+        "fp": 204,
+        "fn": 507
+      },
+      "active": {
+        "auroc": 0.8532177577938694,
+        "f1": 0.8574364243514,
+        "normalized_mcc": 0.7220826520226384,
+        "brier": 0.13915126150660728,
+        "tp": 1669,
+        "tn": 380,
+        "fp": 358,
+        "fn": 197
+      },
+      "early": {
+        "auroc": 0.8157051207845788,
+        "f1": 0.72782874617737,
+        "normalized_mcc": 0.7301634150728462,
+        "brier": 0.1740175517230838,
+        "tp": 952,
+        "tn": 966,
+        "fp": 310,
+        "fn": 402
+      },
+      "late": {
+        "auroc": 0.8701311104216926,
+        "f1": 0.7915726109857035,
+        "normalized_mcc": 0.7896151831705676,
+        "brier": 0.14556003331211725,
+        "tp": 1052,
+        "tn": 1024,
+        "fp": 252,
+        "fn": 302
+      }
+    },
+    "recall": {
+      "all": {
+        "auroc": 0.8445713212448429,
+        "f1": 0.7669172932330827,
+        "normalized_mcc": 0.7471443888191637,
+        "brier": 0.1686973052326534,
+        "tp": 2193,
+        "tn": 1734,
+        "fp": 818,
+        "fn": 515
+      },
+      "quiet": {
+        "auroc": 0.7402048464437327,
+        "f1": 0.5493300852618758,
+        "normalized_mcc": 0.6740623118306781,
+        "brier": 0.19081045428975466,
+        "tp": 451,
+        "tn": 1465,
+        "fp": 349,
+        "fn": 391
+      },
+      "active": {
+        "auroc": 0.8532177577938694,
+        "f1": 0.8545499141525632,
+        "normalized_mcc": 0.6876061851363582,
+        "brier": 0.14614257255382812,
+        "tp": 1742,
+        "tn": 269,
+        "fp": 469,
+        "fn": 124
+      },
+      "early": {
+        "auroc": 0.8157051207845788,
+        "f1": 0.7459718889269797,
+        "normalized_mcc": 0.7194877810964626,
+        "brier": 0.1846888683357123,
+        "tp": 1088,
+        "tn": 801,
+        "fp": 475,
+        "fn": 266
+      },
+      "late": {
+        "auroc": 0.8701311104216926,
+        "f1": 0.788722341184868,
+        "normalized_mcc": 0.7749352904936773,
+        "brier": 0.15270574212959448,
+        "tp": 1105,
+        "tn": 933,
+        "fp": 343,
+        "fn": 249
+      }
+    }
+  },
+  "holdout_single_auroc": {
+    "label_process": {
+      "all": 0.8336524225214504,
+      "quiet": 0.725198181470589
+    },
+    "outside": {
+      "all": 0.8329755849381607,
+      "quiet": 0.7170011811013312
+    },
+    "scales": {
+      "all": 0.8117909665081519,
+      "quiet": 0.704308270066283
+    },
+    "trigger": {
+      "all": 0.8345580319313957,
+      "quiet": 0.7211579506975306
+    },
+    "label_process_control": {
+      "all": 0.8335267499525382,
+      "quiet": 0.7236131225333707
+    },
+    "outside_control": {
+      "all": 0.8331513963039965,
+      "quiet": 0.7181574033578895
+    },
+    "scales_control": {
+      "all": 0.8104882259924153,
+      "quiet": 0.6925326112291048
+    },
+    "trigger_control": {
+      "all": 0.8346843556535147,
+      "quiet": 0.7211651525349159
+    },
+    "mil_control_avg": {
+      "all": 0.8333091924311109,
+      "quiet": 0.7267308634086427
+    },
+    "latent_control_avg": {
+      "all": 0.8310682848450892,
+      "quiet": 0.7202321872372967
+    },
+    "label_process_avg": {
+      "all": 0.8337740434704093,
+      "quiet": 0.7255838071269383
+    },
+    "label_process_control_avg": {
+      "all": 0.8338667966272,
+      "quiet": 0.7244570469324101
+    },
+    "scales_avg": {
+      "all": 0.8265005174497483,
+      "quiet": 0.7193031502146148
+    },
+    "scales_control_avg": {
+      "all": 0.8248708256738423,
+      "quiet": 0.7157117248531479
+    },
+    "mil_control": {
+      "all": 0.8321898600686228,
+      "quiet": 0.7244511545200041
+    },
+    "latent_control": {
+      "all": 0.8302039874885976,
+      "quiet": 0.7162384410509969
+    }
+  },
+  "target": {
+    "auroc": 0.9628188299326735,
+    "f1": 0.859069212410501,
+    "normalized_mcc": 0.8761420397503594
+  },
+  "limits": {
+    "all": {
+      "max_f1": 0.7689221229254058,
+      "max_normalized_mcc": 0.7730897206959542
+    },
+    "quiet": {
+      "max_f1": 0.5657254138266796,
+      "max_normalized_mcc": 0.6787993359095592
+    },
+    "active": {
+      "max_f1": 0.859979633401222,
+      "max_normalized_mcc": 0.7604020066889878
+    },
+    "early": {
+      "max_f1": 0.7489823609226595,
+      "max_normalized_mcc": 0.7472998219060417
+    },
+    "late": {
+      "max_f1": 0.7961309523809523,
+      "max_normalized_mcc": 0.7998437756357563
+    }
+  },
+  "budgets": {
+    "all": {
+      "k": 2605,
+      "true_positives": {
+        "public": 2015.0,
+        "focus": 2026.0,
+        "balanced": 2027.0
+      }
+    },
+    "quiet": {
+      "k": 546,
+      "true_positives": {
+        "public": 337.0,
+        "focus": 343.0,
+        "balanced": 339.0
+      }
+    },
+    "active": {
+      "k": 2059,
+      "true_positives": {
+        "public": 1676.0,
+        "focus": 1683.0,
+        "balanced": 1686.0
+      }
+    },
+    "early": {
+      "k": 1290,
+      "true_positives": {
+        "public": 962.0,
+        "focus": 975.0,
+        "balanced": 969.0
+      }
+    },
+    "late": {
+      "k": 1315,
+      "true_positives": {
+        "public": 1053.0,
+        "focus": 1051.0,
+        "balanced": 1057.0
+      }
+    }
+  },
+  "promote": true,
+  "post_selection_ablations": {
+    "without_label_process": {
+      "all": {
+        "auroc": 0.8445737811569575,
+        "true_positives_at_k": 2027.0,
+        "full_minus_ablated_auroc": -2.4599121145607583e-06
+      },
+      "quiet": {
+        "auroc": 0.7402061558687119,
+        "true_positives_at_k": 339.0,
+        "full_minus_ablated_auroc": -1.3094249791123502e-06
+      }
+    },
+    "without_outside": {
+      "all": {
+        "auroc": 0.8445622050999477,
+        "true_positives_at_k": 2027.0,
+        "full_minus_ablated_auroc": 9.116144895182643e-06
+      },
+      "quiet": {
+        "auroc": 0.7401223526700484,
+        "true_positives_at_k": 339.0,
+        "full_minus_ablated_auroc": 8.249377368430011e-05
+      }
+    },
+    "without_scales": {
+      "all": {
+        "auroc": 0.8436757685344248,
+        "true_positives_at_k": 2028.0,
+        "full_minus_ablated_auroc": 0.0008955527104180794
+      },
+      "quiet": {
+        "auroc": 0.7389543455886782,
+        "true_positives_at_k": 342.0,
+        "full_minus_ablated_auroc": 0.001250500855054515
+      }
+    },
+    "without_trigger": {
+      "all": {
+        "auroc": 0.8445467221236971,
+        "true_positives_at_k": 2029.0,
+        "full_minus_ablated_auroc": 2.4599121145829628e-05
+      },
+      "quiet": {
+        "auroc": 0.7402041917312432,
+        "true_positives_at_k": 339.0,
+        "full_minus_ablated_auroc": 6.547124895561751e-07
+      }
+    },
+    "without_averaging": {
+      "all": {
+        "auroc": 0.8454845274422007,
+        "true_positives_at_k": 2033.0,
+        "full_minus_ablated_auroc": -0.0009132061973577965
+      },
+      "quiet": {
+        "auroc": 0.7403580491662891,
+        "true_positives_at_k": 349.0,
+        "full_minus_ablated_auroc": -0.00015320272255636702
+      }
+    },
+    "without_phase_weights": {
+      "all": {
+        "auroc": 0.8436283067006849,
+        "true_positives_at_k": 2027.0,
+        "full_minus_ablated_auroc": 0.0009430145441580162
+      },
+      "quiet": {
+        "auroc": 0.7394957928175421,
+        "true_positives_at_k": 338.0,
+        "full_minus_ablated_auroc": 0.0007090536261906699
+      }
+    },
+    "without_new_models": {
+      "all": {
+        "auroc": 0.8436288855035353,
+        "true_positives_at_k": 2030.0,
+        "full_minus_ablated_auroc": 0.0009424357413075901
+      },
+      "quiet": {
+        "auroc": 0.7389759511008336,
+        "true_positives_at_k": 342.0,
+        "full_minus_ablated_auroc": 0.0012288953428991611
+      }
+    }
+  },
+  "bootstrap": {
+    "public": {
+      "all": {
+        "auroc": {
+          "delta": 0.0073375560859962885,
+          "relative_pct": 0.8764047021687205,
+          "delta_ci95": [
+            0.0018753056876440939,
+            0.01259984839192892
+          ]
+        },
+        "f1": {
+          "delta": 0.012937787298975545,
+          "relative_pct": 1.731927437147207,
+          "delta_ci95": [
+            0.003932476442277524,
+            0.02345940278347172
+          ]
+        },
+        "normalized_mcc": {
+          "delta": -0.0019949648131480924,
+          "relative_pct": -0.26185360718155026,
+          "delta_ci95": [
+            -0.009861688124350178,
+            0.007152214059455149
+          ]
+        }
+      },
+      "quiet": {
+        "auroc": {
+          "delta": 0.0074548837623446,
+          "relative_pct": 1.017384393315357,
+          "delta_ci95": [
+            -0.004275393784582995,
+            0.017948823070984152
+          ]
+        },
+        "f1": {
+          "delta": 0.036336786648953456,
+          "relative_pct": 8.09609106038085,
+          "delta_ci95": [
+            0.010905214219599963,
+            0.06289973909205784
+          ]
+        },
+        "normalized_mcc": {
+          "delta": 0.0007957498440005484,
+          "relative_pct": 0.11978680446007584,
+          "delta_ci95": [
+            -0.015731624254460834,
+            0.01660322880512209
+          ]
+        }
+      }
+    },
+    "focus": {
+      "all": {
+        "auroc": {
+          "delta": 0.000831305594013787,
+          "relative_pct": 0.09852627332989083,
+          "delta_ci95": [
+            -0.0014942707245989642,
+            0.0028473609094888217
+          ]
+        },
+        "f1": {
+          "delta": -0.0027031384799600655,
+          "relative_pct": -0.35443669160977187,
+          "delta_ci95": [
+            -0.008390959866594386,
+            0.0033677543878045594
+          ]
+        },
+        "normalized_mcc": {
+          "delta": -0.0006658119843305776,
+          "relative_pct": -0.08754538658805044,
+          "delta_ci95": [
+            -0.006560071564868436,
+            0.004853534566617578
+          ]
+        }
+      },
+      "quiet": {
+        "auroc": {
+          "delta": 0.0015064934384714235,
+          "relative_pct": 0.20393891936303365,
+          "delta_ci95": [
+            -0.0035620525958756474,
+            0.006182409469107963
+          ]
+        },
+        "f1": {
+          "delta": -0.009080626952444382,
+          "relative_pct": -1.8373046953342298,
+          "delta_ci95": [
+            -0.024733487816056315,
+            0.009872766122766071
+          ]
+        },
+        "normalized_mcc": {
+          "delta": -0.004997468771101299,
+          "relative_pct": -0.7457814289064446,
+          "delta_ci95": [
+            -0.014854592264313368,
+            0.006221771636548399
+          ]
+        }
+      }
+    }
+  },
+  "label_process_profile": {
+    "groups": 9202,
+    "positives": 4822,
+    "definition": "Fit groups only. A bit is 1 above the pooled 75th percentile of ten-minute Task 2 posterior mass on reliable samples. Bits are chronological. The middle slot averages two views. Associations do not identify the annotation rule.",
+    "acceleration": {
+      "threshold_seconds": 112.76168823242188,
+      "patterns": {
+        "000": {
+          "n": 4906,
+          "positive": 2142,
+          "rate": 0.43660823481451283
+        },
+        "001": {
+          "n": 1078,
+          "positive": 636,
+          "rate": 0.5899814471243042
+        },
+        "010": {
+          "n": 516,
+          "positive": 289,
+          "rate": 0.560077519379845
+        },
+        "011": {
+          "n": 571,
+          "positive": 372,
+          "rate": 0.6514886164623468
+        },
+        "100": {
+          "n": 783,
+          "positive": 427,
+          "rate": 0.545338441890166
+        },
+        "101": {
+          "n": 281,
+          "positive": 177,
+          "rate": 0.6298932384341637
+        },
+        "110": {
+          "n": 380,
+          "positive": 243,
+          "rate": 0.6394736842105263
+        },
+        "111": {
+          "n": 687,
+          "positive": 536,
+          "rate": 0.7802037845705968
+        }
+      }
+    },
+    "deceleration": {
+      "threshold_seconds": 24.03095245361328,
+      "patterns": {
+        "000": {
+          "n": 5139,
+          "positive": 1936,
+          "rate": 0.3767269896867095
+        },
+        "001": {
+          "n": 920,
+          "positive": 608,
+          "rate": 0.6608695652173913
+        },
+        "010": {
+          "n": 576,
+          "positive": 406,
+          "rate": 0.7048611111111112
+        },
+        "011": {
+          "n": 556,
+          "positive": 438,
+          "rate": 0.7877697841726619
+        },
+        "100": {
+          "n": 554,
+          "positive": 316,
+          "rate": 0.5703971119133574
+        },
+        "101": {
+          "n": 302,
+          "positive": 213,
+          "rate": 0.7052980132450332
+        },
+        "110": {
+          "n": 329,
+          "positive": 244,
+          "rate": 0.7416413373860182
+        },
+        "111": {
+          "n": 826,
+          "positive": 661,
+          "rate": 0.8002421307506054
+        }
+      }
+    }
+  },
+  "label_process_context": {
+    "definition": "Calibration only, development model. Early and late use one window per pair. Mean logit and three slots require both windows and are diagnostic only. Quiet-window AUROC counts both windows where both qualify. This is not a holdout score, deployment strategy or performance bound.",
+    "checkpoint_sha256": "b95bad996a489bc3ed7fb4b6e61bbafab296823dd776e51763464fe1091d5ea4",
+    "groups": 1315,
+    "positive_groups": 672,
+    "auroc_per_group": {
+      "early": 0.8078008127823446,
+      "late": 0.8779183329630452,
+      "mean_logit": 0.869702566096423,
+      "three_slots": 0.8776822743094127
+    },
+    "quiet_windows": 1291,
+    "auroc_per_quiet_window": {
+      "single": 0.7334030142621126,
+      "mean_logit": 0.7856299942681817,
+      "three_slots": 0.7963602953572272
+    }
+  },
+  "outside_diagnostic": {
+    "calibration_mean_peak_gate_probability": 0.278269499540329,
+    "all": {
+      "fit_soft_state_positive_rates": [
+        0.3524465657681543,
+        0.8050020453741056,
+        0.47692701513011754,
+        0.5943755412646522,
+        0.551986249637603,
+        0.9315534299761582,
+        0.4509508359420988,
+        0.3616872222149092
+      ],
+      "calibration_projected_gate_auroc": 0.7504339313485892
+    },
+    "quiet": {
+      "fit_soft_state_positive_rates": [
+        0.22722654916059454,
+        0.6326785795575879,
+        0.3007532858313481,
+        0.4167514643981087,
+        0.3957716795596661,
+        0.8027856827934362,
+        0.28416692302707947,
+        0.23172158470963672
+      ],
+      "calibration_projected_gate_auroc": 0.621584791575351
+    }
+  }
+}

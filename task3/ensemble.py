@@ -13,7 +13,7 @@ from .patch import PatchNet, patches
 from .temporal import TemporalNet
 from .trees import predict_trees
 
-DEFAULT_MODEL = Path(__file__).resolve().parents[1] / "checkpoints" / "task3_focus.pt"
+DEFAULT_MODEL = Path(__file__).resolve().parents[1] / "checkpoints" / "task3_rank.pt"
 BRANCHES = ("trees", "temporal", "patch")
 
 
@@ -52,8 +52,13 @@ class Ensemble:
 class RiskModel:
     """Native FHR model. Task 4 reconstructed FHR needs separate validation."""
 
-    def __init__(self, checkpoint=DEFAULT_MODEL, device="cpu", operating_point=None):
+    def __init__(self, checkpoint=DEFAULT_MODEL, device="cpu", operating_point=None, direct=False):
         state = torch.load(checkpoint, map_location="cpu", weights_only=True)
+        if direct:
+            from .rank_direct import DIRECT, direct_state
+            from .refine import read
+
+            state = direct_state(state, read(DIRECT)["recipe"])
         self.events = None
         expected = BRANCHES
         if state["format"] in (2, 3):
@@ -72,6 +77,11 @@ class RiskModel:
         self.names = state["names"]
         self.segmented = state["segmented"]
         self.blend = np.array(state["blend"])
+        self.phase_blend = state.get("phase_blend")
+        if self.phase_blend is not None and (
+            self.events is None or len(self.phase_blend) != len(expected) + 1
+        ):
+            raise ValueError("Incompatible phase-specific coefficients")
         self.shift = state["shift"]
         self.local = state.get("local")
         if self.local is not None:
@@ -107,6 +117,9 @@ class RiskModel:
             log_odds = adjusted_margin(
                 logits @ self.blend[:-1] + self.blend[-1], alignment, self.correction
             )
+            if self.phase_blend is not None:
+                beta = np.asarray(self.phase_blend)
+                log_odds += alignment * (logits @ beta[:-1] + beta[-1])
             if self.local is not None:
                 weights = np.asarray(self.local["blend"])
                 local = adjusted_margin(
