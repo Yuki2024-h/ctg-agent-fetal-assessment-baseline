@@ -13,7 +13,7 @@ from .patch import PatchNet, patches
 from .temporal import TemporalNet
 from .trees import predict_trees
 
-DEFAULT_MODEL = Path(__file__).resolve().parents[1] / "checkpoints" / "task3_rank.pt"
+DEFAULT_MODEL = Path(__file__).resolve().parents[1] / "checkpoints" / "task3_chase.pt"
 BRANCHES = ("trees", "temporal", "patch")
 
 
@@ -52,7 +52,9 @@ class Ensemble:
 class RiskModel:
     """Native FHR model. Task 4 reconstructed FHR needs separate validation."""
 
-    def __init__(self, checkpoint=DEFAULT_MODEL, device="cpu", operating_point=None, direct=False):
+    def __init__(self, checkpoint=None, device="cpu", operating_point=None, direct=False):
+        if checkpoint is None:
+            checkpoint = DEFAULT_MODEL.with_name("task3_rank.pt") if direct else DEFAULT_MODEL
         state = torch.load(checkpoint, map_location="cpu", weights_only=True)
         if direct:
             from .rank_direct import DIRECT, direct_state

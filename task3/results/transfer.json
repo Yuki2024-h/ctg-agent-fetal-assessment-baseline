@@ -1,0 +1,28 @@
+{
+  "definition": "Training-only Task 4 reference FHR, filtered against all Task 3 full and half waveforms. Transfer assessed only on Task 3 calibration.",
+  "additional": 3016,
+  "grid_detected": 0,
+  "additional_positive": 1165,
+  "public_on_additional": {
+    "auroc": 0.9444109784062901,
+    "f1": 0.8319935691318328,
+    "normalized_mcc": 0.8595219018776707,
+    "brier": 0.11390020858992163,
+    "tp": 1035,
+    "tn": 1563,
+    "fp": 288,
+    "fn": 130
+  },
+  "target_only": {
+    "all": 0.8516938365548397,
+    "quiet": 0.7450352338244715
+  },
+  "shared": {
+    "all": 0.8519489881878101,
+    "quiet": 0.745650561381031
+  },
+  "private_offset": {
+    "all": 0.8524569771532252,
+    "quiet": 0.7461310226238241
+  }
+}

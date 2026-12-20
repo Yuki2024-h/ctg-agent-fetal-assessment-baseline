@@ -2,15 +2,14 @@
 
 ## Task 3 branch
 
-Standalone Task 3 uses the [rank ensemble](task3/README.md) with the balanced setting by default.
-It takes one FHR window and runs the released Task 2 segmenter and Task 3 classifier locally.
-It can run before teammates finish Tasks 1 and 2. The [experiments](task3/results/rank.json)
-cover group supervision, missing context, cross-scale features and pairwise ranking.
-On a reused development split the new model slightly increases AUROC and average precision
-over [v4](task3/V4.md) with lower F1. The official weights may have seen these records.
-See the [fixed alert count comparison](task3/results/rank_replay.json). Select v4 with `--task3-model focus`.
-The exploratory `--task3-model rank_direct` option reuses the networks with a single view.
-It scored highest on the reused holdout and was identified after inspecting ablations.
+Standalone Task 3 uses [V6 chase](task3/README.md) with the balanced setting by default.
+It accepts a single 20-minute FHR and runs the public Task 2 and Task 3 networks locally.
+It can run before teammates finish Tasks 1 and 2. Task 4 is unchanged.
+On a reused development split, [chase](task3/results/chase.json) reached AUROC 0.84830
+versus 0.83723 for the released checkpoint and 0.84457 for [V5](task3/V5.md).
+The public networks may have seen these records. These are local research scores.
+Use `--task3-model pooled` for the exploratory pooled variant, `rank` or `rank_direct`
+for V5 and `focus` for [V4](task3/V4.md).
 Use `--task3-operating-point neutral` for unshifted scores or `recall` for higher sensitivity.
 Use `--task3-model combined` for [v3](task3/V3.md), `refined` for its alternative or `hybrid` for v2.
 Use `--task3-model events` to exclude the released Task 3 classifier or `--task3-model multiscale` for v1.

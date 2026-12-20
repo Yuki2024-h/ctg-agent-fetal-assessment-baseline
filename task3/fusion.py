@@ -30,7 +30,9 @@ def segment(net, filled):
 
 
 def standardized(filled):
-    return (filled - filled.mean(1, keepdims=True)) / (filled.std(1, keepdims=True) + 1e-8)
+    return (filled - filled.mean(1, keepdims=True)) / (
+        filled.std(1, keepdims=True) + 1e-8
+    )
 
 
 def risk_logit(probability):
@@ -41,7 +43,9 @@ class EventPredictors:
     def __init__(self, state, device):
         self.names = state["names"]
         self.device = device
-        self.trees = [{k: v.numpy() for k, v in tree.items()} for tree in state["trees"]]
+        self.trees = [
+            {k: v.numpy() for k, v in tree.items()} for tree in state["trees"]
+        ]
         self.nets = []
         for params in state["nets"]:
             model = EvidenceNet()
@@ -80,9 +84,37 @@ class ShiftAverage:
 
 def context_predictor(name, state, device="cpu"):
     """Build an expert that consumes the current waveform and its two feature views."""
-    from . import label_process, latent, mil, outside, scales, specialist, trigger
+    from . import (
+        activation_rank,
+        completion,
+        cross_rank,
+        hard,
+        label_process,
+        latent,
+        mil,
+        motif_rank,
+        native_rate,
+        outside,
+        physiology,
+        pulse_rank,
+        residual_rank,
+        scales,
+        specialist,
+        trigger,
+    )
 
     constructors = {
+        "activation_rank": activation_rank.Predictor,
+        "activation_all": activation_rank.Predictor,
+        "cross_rank": cross_rank.Predictor,
+        "pulse_rank": pulse_rank.Predictor,
+        "physiology": physiology.Predictor,
+        "hard": hard.Predictor,
+        "hard_global": hard.Predictor,
+        "motif_rank": motif_rank.Predictor,
+        "residual_rank": residual_rank.Predictor,
+        "completion": completion.Predictor,
+        "native_rate": native_rate.Predictor,
         "mil": mil.Predictor,
         "latent": latent.Predictor,
         "simple": specialist.Predictor,
@@ -126,7 +158,9 @@ class Additional:
             [
                 model.logits(waves, features, tokens, alignment)
                 if name in self.context
-                else model.logits(features if name == "trajectory" else waves, tokens, alignment)
+                else model.logits(
+                    features if name == "trajectory" else waves, tokens, alignment
+                )
                 for name, model in self.models.items()
             ]
         )
@@ -137,8 +171,13 @@ class WindowEvents(EventPredictors):
 
     def __init__(self, state, device):
         super().__init__(state, device)
-        if hashlib.sha256(CHECKPOINTS["task2"].read_bytes()).hexdigest() != state["task2_sha256"]:
-            raise ValueError("Task 2 checkpoint differs from the event-model training source")
+        if (
+            hashlib.sha256(CHECKPOINTS["task2"].read_bytes()).hexdigest()
+            != state["task2_sha256"]
+        ):
+            raise ValueError(
+                "Task 2 checkpoint differs from the event-model training source"
+            )
         self.segmenter = Task2Tool(device).model
         states = state.get("experts", {})
         self.additional = Additional(states, device) if states else None

@@ -1,119 +1,119 @@
 # Task 3 单窗胎心率风险分类
 
-第五版 `rank` 以排序为优先目标。输入只需一条 20 分钟、4 Hz、4,800 点的胎心率波形。程序在本地调用发布的 Task 2 分割器与 Task 3 原生模型，推理不依赖队友模型、记录编号、其他窗口、UC 或标签。Task 4 沿用上游流程。仅供竞赛研究。
+默认模型 `chase` 读取一条 20 分钟、4 Hz、4,800 点的 FHR。程序在本地调用公开的 Task 2 分割器和 Task 3 原生分类网络，不需要等待队友交付前两题。推理不使用 UC、相邻记录、记录编号、顺序或标签。Task 4 继续使用上游流程。仅供竞赛研究。
 
-## 分数与选择
+## 当前结果
 
-**最佳留出点估计来自单视图版 `rank_direct`。相对官方公开权重本地重放，AUROC 提高 0.99%，F1 提高 2.36%，归一化 MCC 提高 0.22%。整体三项相对提升 15% 的目标均未达到。** 单视图版在查看留出集消融结果后选出，可能存在选择偏差。默认保留事先通过校准集选出的 `rank`。
+**整体 AUROC 最好的点估计为 0.84859，比官方公开权重本地重放高 1.36%。整体相对提高 5% 和 15% 的目标均未达到。** 以下为反复用于研发的留出集成绩。公开权重可能见过其中的记录，无法据此推算 Codabench 隐藏集分数。
 
-| 5,260 个留出窗口 | AUROC ↑ | 平均精确率 AP ↑ | 正类 F1 ↑ | 归一化 MCC ↑ | 漏判 | 误报 |
-|---|---:|---:|---:|---:|---:|---:|
-| 官方公开权重 | 0.83723 | 0.86167 | 0.74702 | 0.76186 | 830 | 442 |
-| V4 focus | 0.84374 | 0.87115 | 0.76266 | 0.76053 | 682 | 579 |
-| **V5 rank** | **0.84457** | **0.87231** | 0.75995 | 0.75987 | 704 | 562 |
-| V5 rank_direct（探索） | 0.84548 | 0.87301 | 0.76464 | 0.76352 | 684 | 562 |
-| 官方重放 × 1.15 | 0.96282 | — | 0.85907 | 0.87614 | — | — |
+| 5,260 条留出窗口 | AUROC | AP | F1 | 归一化 MCC | 漏判 | 误报 | 前 2,605 条命中 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 官方公开权重 | 0.83723 | 0.86167 | 0.74702 | 0.76186 | 830 | 442 | 2,015 |
+| V5 rank | 0.84457 | 0.87231 | 0.75995 | 0.75987 | 704 | 562 | 2,027 |
+| V5 rank_direct（探索） | 0.84548 | 0.87301 | 0.76464 | 0.76352 | 684 | 562 | 2,033 |
+| **V6 chase（默认）** | **0.84830** | **0.87524** | **0.76656** | **0.76519** | **677** | **560** | **2,041** |
+| V6 pooled（探索） | 0.84859 | 0.87541 | 0.76909 | 0.76678 | 663 | 565 | 2,042 |
+| 官方重放 × 1.05 | 0.87910 | — | 0.78437 | 0.79996 | — | — | — |
+| 官方重放 × 1.15 | 0.96282 | — | 0.85907 | 0.87614 | — | — | — |
 
-| 2,656 个低变异窗口 | AUROC ↑ | AP ↑ | 正类 F1 ↑ | 归一化 MCC ↑ | 漏判 | 误报 |
-|---|---:|---:|---:|---:|---:|---:|
-| 官方公开权重 | 0.73275 | 0.59855 | 0.44882 | 0.66431 | 557 | 143 |
-| V4 focus | 0.73870 | 0.60640 | 0.49424 | 0.67010 | 499 | 203 |
-| **V5 rank** | **0.74020** | **0.60692** | 0.48516 | 0.66510 | 507 | 204 |
-| V5 rank_direct（探索） | 0.74036 | 0.60820 | 0.49782 | 0.67447 | 499 | 193 |
+| 2,656 条低变异窗口 | AUROC | AP | F1 | 归一化 MCC | 漏判 | 误报 | 前 546 条命中 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 官方公开权重 | 0.73275 | 0.59855 | 0.44882 | 0.66431 | 557 | 143 | 337 |
+| V5 rank | 0.74020 | 0.60692 | 0.48516 | 0.66510 | 507 | 204 | 339 |
+| V5 rank_direct（探索） | 0.74036 | 0.60820 | 0.49782 | 0.67447 | 499 | 193 | 349 |
+| **V6 chase（默认）** | **0.74756** | **0.61664** | **0.50465** | **0.67532** | **489** | **204** | **347** |
+| V6 pooled（探索） | 0.74831 | 0.61673 | 0.51173 | 0.67882 | 482 | 205 | 352 |
 
-**同样数量的预警能命中多少阳性？** 按各组内得分从高到低取前 k 条，k 固定为 V4 的预警数。同分处按比例分配。全体取前 2,605 条，官方、V4、V5 默认版和单视图版依次命中 2,015、2,026、2,027、2,033 条。低变异组取前 546 条，依次命中 337、343、339、349 条。单视图版相对 V4 分别多命中 7 条和 6 条。
+采用同一批样本计算每列。F1 为正类 F1，归一化 MCC 为 (MCC + 1) / 2。AP 是非插值平均精确率。漏判与误报按各版本发布的分类结果统计。最后一列在各组内按风险降序取相同条数，与分类阈值无关。预警数沿用 V4，若截点同分则按比例分摊。V6 两版沿用 +0.20 的默认偏移与 0.5 阈值，去掉偏移后默认版的整体 AUROC 仍为 0.84830。
 
-复用种子 18457 的重叠分组划分。13,147 对窗口按组拆为拟合 18,404 条、校准 2,630 条、留出 5,260 条。同对含 10 分钟完全相同的波形，未提供患者 ID，无法确认患者隔离。低变异定义沿用拟合集有效 FHR 标准差中位数 7.5268755 bpm，低变异留出组含 842 个阳性。归一化 MCC 为 (MCC + 1) / 2。AP 为非插值平均精确率，仅作排序诊断。
+**如何选择版本**
 
-按重叠组配对重抽 500 次，V5 默认版相对官方重放的整体 AUROC 差值为 +0.00734，95% 区间 [0.00188, 0.01260]。相对 V4 的整体差值为 +0.00083，区间 [−0.00149, 0.00285]，低变异差值为 +0.00151，区间 [−0.00356, 0.00618]。单视图版相对 V4 的整体差值为 +0.00174，区间 [0.00067, 0.00294]，未校正留出选型。当前数据无法确认 V5 对 V4 有稳定优势。
+- [chase](results/chase.json) 是通过校准集选出的发布版本。按重叠组配对重抽 500 次，整体 AUROC 相对官方差值为 +0.01106，95% 区间 [0.00579, 0.01626]。相对 V5 默认版为 +0.00372，区间 [0.00237, 0.00496]。低变异组相对 V5 为 +0.00736，区间 [0.00396, 0.01091]。
+- [pooled](results/pool.json) 是检查初版 V6 结果后增加的探索版本。低变异 F1 相对 V5 默认版提高 5.48%，相对官方提高 14.02%。在全体窗口上，相比官方少漏判 167 条，多误报 123 条。整体 AUROC 相对 chase 仅提高 0.00029，95% 区间 [−0.00009, 0.00074]。小于预设的 0.0005 发布门槛，保留为可选模型。
+- 全体正负样本对的错序比例按 1 − AUROC 计算，同分计半错。官方为 16.28%，pooled 为 15.14%，相对减少 6.98%。这个数描述错误减少的比例，整体 AUROC 增幅仍为 1.36%。
 
-本轮沿用 V4 的默认偏移 +0.20 和 0.5 分类阈值，没有搜索新阈值。去掉偏移后 V5 的整体 AUROC 仍为 0.84457。固定当前排序，事后遍历所有截点，F1 和归一化 MCC 分别最高为 0.76892 和 0.77309，未用于选型。
+## 训练、选型与消融
 
-## 实验与数据发现
+沿用种子 18457。公开训练集共 26,294 条窗口，13,147 对共享 10 分钟波形。按重叠组拆成 18,404 条拟合、2,630 条校准、5,260 条留出。低变异组由拟合集有效 FHR 标准差中位数 7.5268755 bpm 确定，留出组中有 842 条阳性。缺少患者 ID，不能保证患者完全隔离。重抽区间没有计入多轮选型、重训和设备分布变化的不确定性。
 
-1. **标签机制**　[组级监督](label_process.py)先核验拟合集中 9,202 对的标签、采样相位及重叠区，再用三个 10 分钟片段描述一组，重叠区仅计一次。单窗和组级任务共享分类头，对照取消组级损失。按可靠采样点上 Task 2 减速后验质量的第 75 百分位划分，三段均未超过该值时阳性率 37.67%，仅首段、中段、末段超过时依次为 57.04%、70.49%、66.09%，三段都超过时为 80.02%。这些关联无法确定官方标注规则。
-2. **窗口外信息**　[条件混合模型](outside.py)把训练时可见的窗外 10 分钟统计量软聚类为 8 个状态。单窗网络预测状态分布，并对各状态下的阳性概率加权求和。对照仅使用边缘分类损失。校准集上预测状态的最大概率平均为 27.83%，仅凭状态分布和拟合组阳性率排序，低变异 AUROC 为 0.62158。另一项仅用于诊断的校准实验中，组级监督模型只看低变异单窗时 AUROC 为 0.73340，同时给出相邻窗口时为 0.79636。双窗分数无法作为单窗部署成绩。
-3. **跨尺度表征**　[分层卷积](scales.py)从 5 秒输入提取 15 秒、1 分钟、5 分钟的特征，长时段调节短时段证据。加入成对排序损失，并训练交叉熵对照。对六个时序分支，在同一窗口内按 0、±5、±10 秒移动特征序列，边界复制，平均五次对数几率。采样相位始终由原始窗口估计。跨尺度排序模型单独的留出 AUROC 从 0.81179 升到 0.82650。
-4. **减速形态**　[减速对齐模型](trigger.py)比较 15、45、105 秒尺度下局部低谷与前后两侧的差异，汇总 288 个支持度、下降、恢复及形态特征。用四个种子训练含排序损失的网络。去掉这些特征后单模型 AUROC 从 0.83456 变为 0.83468，未观察到独立优势。
+[融合程序](chase_policy.py)在校准集做五折分组交叉验证，比较 34 种组合，包含 V5 和匹配对照。新候选按整体 AUROC 85% 和低变异 AUROC 15% 加权选择。获选组合的折外 AUROC 分别为 0.86092 和 0.75954，V5 为 0.85984 和 0.75824。发布门槛为留出整体 AUROC 超过 V5 两版，且低变异 AUROC 不低于 V5 默认版。全部超参数在计算这次留出成绩前冻结。另行探索的 pooled 沿用同一划分。
 
-### 如何选出默认模型
+| 单个分支 | 校准 AUROC | 留出 AUROC | 低变异留出 AUROC |
+|---|---:|---:|---:|
+| 小批次困难配对 | 0.85038 | 0.83459 | 0.72290 |
+| 同网络分类对照 | 0.85104 | 0.83551 | 0.72462 |
+| 全局困难配对 | 0.85169 | 0.83426 | 0.72267 |
+| 条件波形补全 | 0.85052 | 0.83263 | 0.71779 |
+| 不做补全的对照 | 0.85023 | 0.83236 | 0.71777 |
+| 原生更新统计 | 0.83856 | 0.81938 | 0.70265 |
+| 同结构通道对照 | 0.83973 | 0.82396 | 0.70344 |
+| 直接输入全部原生更新 | 0.83123 | 0.81428 | 0.69911 |
+| 官方卷积特征与困难配对 | 0.85479 | 0.84651 | 0.74734 |
+| 同特征全样本对平滑 AUROC | 0.85544 | 0.84607 | 0.74697 |
+| 同特征分类对照 | 0.85612 | 0.84750 | 0.74899 |
+| 双网络局部排序 | 0.85649 | 0.84740 | 0.74683 |
 
-[融合程序](rank_policy.py)在校准组做五折交叉验证，对比八种组合。先要求整体折外 AUROC 不低于 V4，再按整体 AUROC 75%、低变异 AUROC 20%、全体前半数和低变异前五分之一的精确率各 2.5% 选型。获选的 `phase_rank` 在校准集折外整体与低变异 AUROC 为 0.85984 和 0.75824，对应 V4 为 0.85797 和 0.75294。
+1. **困难样本排序**　[训练代码](hard.py)在同相位、同变异组内从两个方向挖掘分数接近的正负样本对，混入随机配对，把搜索范围从 20% 收窄至 5%。[全样本对训练](all_pairs.py)借助排序和前缀矩计算 84,481,440 个拟合正负对的平滑错序损失，无需建立完整矩阵。相同卷积特征上的分类对照更好。另测了[跨组残差校正](residual_rank.py)、[多尺度模板](motif_rank.py)与[变化方向及恢复特征](physiology.py)。
+2. **生成式波形补全**　[补全模型](completion.py)用训练对中不可见的 10 分钟作为监督，在 5 秒网格上预测频域系数的分布，对生成轨迹的风险求平均。校准集波形平均绝对误差 6.67 bpm，延续边缘数值为 6.70 bpm。诊断时给同一模型真实窗外曲线可达 0.86721，生成曲线为 0.85052。前者需要另一条记录，未计入单窗成绩，也不能作为理论上限。
+3. **原生更新建模**　[原生网格模型](native_rate.py)保留 11 个采样点内的 5 个更新位置，包括更新后数值未变的位置。拟合集有效相邻值相等的比例从 68.25% 降至 30.02%。每窗得到 2,182 个更新位置。[完整序列模型](pulse_rank.py)先在更新序列卷积，再融合事件特征。两种方式的单模型分数均未超过对照。
+4. **主要收益**　[卷积响应](activation_rank.py)保留官方分类器做全局平均前的局部响应，汇总前后两半、峰值、加速及减速相关信息。[双网络模型](cross_rank.py)按 20 秒对齐公开分割器的中间表示、分类器波形表示和窗口特征，再训练注意力汇总与成对排序。默认版把这两个新分支接入 V5，并重新拟合相位相关的排序权重。[探索版本](pool_study.py)增加每 10 分钟的通道均值与标准差，在一次前向传播中共享编码结果。同步及滞后交叉协方差没有胜过简单汇总。
+5. **补充数据**　[迁移实验](results/transfer.json)对官方 Task 4 的 3,016 条训练参考波形排查整窗和半窗重叠，未发现匹配。保留来源独立参数时，全局困难排序的 Task 3 校准 AUROC 从 0.85169 变为 0.85246。发布权重未使用这批附加记录。除比赛提供的数据及权重外未使用其他训练来源。
 
-融合层抽取 32,768 个正负样本对，以 60% 成对排序损失和 40% 逐窗交叉熵联合训练。不同采样相位共享主权重，另学带正则化的偏差，未知相位只用主权重。校准后冻结模型。预设的发布条件是留出整体 AUROC 提高、低变异 AUROC 降幅至多 0.001。V5 满足该条件，设为默认，继续保留 V4。
+## 运行
 
-### 选型后的消融与单视图版本
+按[主办方说明](https://github.com/wenlizeng/ctg-agent-fetal-assessment-baseline)获取授权数据和权重，确保 Git LFS 指针已替换为真实文件。在仓库根目录运行。
 
-冻结默认版后，逐一移除每组新增网络及其对照，只在校准集重拟合融合权重。移除跨尺度网络后整体 AUROC 下降 0.00090，移除相位权重后下降 0.00094。分别移除组级监督、窗外状态或减速形态分支时，整体变化的绝对值均小于 0.00003。
+~~~bash
+python -m ctg_baseline.run task3 --device cpu --input-root data --manifest data/task3/manifests/train.csv --output-root output
+python -m ctg_baseline.run task3 --task3-model pooled --device cpu --input-root data --manifest data/task3/manifests/train.csv --output-root output_pooled
+~~~
 
-取消六个时序分支的平移平均后，整体留出 AUROC 升至 0.84548。该版本的校准集折外 AUROC 为 0.85789，低于默认版的 0.85984。它与默认版共用全部网络，加载[单视图融合系数](../checkpoints/task3_rank_direct.json)，不调整决策阈值。该对照同时改变输入视图与融合权重，无法将增益全部归因于平移。
+两个入口分别使用 [chase](../checkpoints/task3_chase.pt) 和 [pooled](../checkpoints/task3_pooled.pt) 全量权重。全量模型的自研分支用 26,294 条记录重训，融合参数沿用校准结果，没有独立测试分数。可通过 `--task3-model` 选择 `rank`、`rank_direct`、`focus` 或 `baseline`。V6、V5 和 V4 支持 `--task3-operating-point neutral`、`balanced` 或 `recall`。
 
-[实验报告](results/rank.json)给出分层成绩、各路线对照、训练组标签关联、校准阶段窗外信息诊断、模型摘要与区间。[原始重放报告](results/rank_replay.json)给出 AP、固定预警数和单视图版结果。默认版全部 5,260 条无标签清单输出与评估缓存分类一致，最大分数差小于 0.00000002。
+清单只需唯一的 `record_id` 和相对于输入根目录的 `fhr_path`。程序忽略标签列，按顺序写入 `task3/classification.jsonl`，每行包含 `record_id`、`risk_probability`、`risk_class`。全缺失窗口回退到训练集正类比例。概率仅供竞赛评估，不能解释为临床风险。
 
-这些结果来自多轮使用的开发留出集，发布决策也参考了留出成绩。[上游公开模型](https://github.com/wenlizeng/ctg-agent-fetal-assessment-baseline)使用比赛训练数据，可能见过这些记录。区间不包含选型、重复使用数据、重训及设备分布变化的不确定性。未提交 Codabench，未做整队 Docker 终评验收。
+## 重放和复现
 
-## 运行与重放
+使用现有 NumPy、SciPy 和 PyTorch，实测 Windows、Python 3.11、PyTorch 2.7.1 CPU。下面两次重放使用[默认评估权重](results/chase_eval.pt)和[探索评估权重](results/pooled_eval.pt)，自行生成无标签清单，核验记录顺序、输出格式、整体及低变异分数和固定预算命中数。
 
-按授权获取真实数据及官方权重，确认已下载 Git LFS 所指文件。在仓库根目录使用任一入口。
-
-```bash
-python -m ctg_baseline.run task3 --input-root data --manifest data/task3/manifests/train.csv --output-root output --device cpu
-python -m task3.predict --input-root /input --manifest /input/task3/manifests/validation.csv --output-root /output --batch-size 16
-```
-
-- 第一个入口默认 `--task3-model rank`。追加 `--task3-model rank_direct` 运行单视图版，使用 `--task3-model focus` 运行 V4，使用 `--task3-model baseline` 运行上游版本。V4 和 V5 均可设 `--task3-operating-point neutral`、`balanced` 或 `recall`，对应偏移 0、0.20、0.60。第二个入口用 `--model` 指定权重，`--operating-point` 选择档位。V5 权重追加 `--direct` 运行单视图版。
-- 清单需要唯一的 `record_id` 和相对于数据根目录的 `fhr_path`。程序按顺序输出 `<output-root>/task3/classification.jsonl`，字段为 `record_id`、`risk_probability`、`risk_class`。全缺失时返回训练集阳性率。分数不可解释为临床风险概率。
-- [默认权重](../checkpoints/task3_rank.pt)在 26,294 条记录上重训自研分支，沿用冻结的融合参数，没有独立测试成绩。上表使用[评估权重](results/rank_eval.pt)。[对照权重包](results/rank_study.pt)收录新增的八个分支及其开发和全量参数。
-
-只需在本地重放评估权重时运行以下命令。已有同一数据和上游版本的缓存可跳过相应准备步骤。
-
-```bash
+~~~bash
 python -m task3.prepare --input-root data --workers 4
 python -m task3.reference
-python -m task3.verify_rank --input-root data
-```
-
-## 重训与验证
-
-使用已有 NumPy、SciPy 和 PyTorch，实测 Windows、Python 3.11、PyTorch 2.7.1+cpu。先执行上面的数据准备与官方重放，再创建只读特征缓存。
-
-```bash
 python -m task3.prepare_events
 python -m task3.research
-```
+python -m task3.chase_experiment verify --published --input-root data
+python -m task3.chase_experiment verify --published --pooled --input-root data
+~~~
 
-以下四个模块可并行。每个模块都需要开发与全量两套训练，`outside` 自动训练同结构对照，其余模块单独运行 `--control`。
+从源码重训新增分支时先完成上面四项准备。在同一目录中逐行执行。不同模块可以并行，`activation_rank` 的特征缓存供 `all_pairs` 使用。以下 Bash 循环同时列出开发和全量训练命令，Windows 下也可分别运行每条命令并用 `--full` 重训。
 
-```bash
-python -m task3.label_process
-python -m task3.label_process --control
-python -m task3.label_process --full
-python -m task3.label_process --full --control
-python -m task3.outside
-python -m task3.outside --full
-python -m task3.scales
-python -m task3.scales --control
-python -m task3.scales --full
-python -m task3.scales --full --control
-python -m task3.trigger
-python -m task3.trigger --control
-python -m task3.trigger --full
-python -m task3.trigger --full --control
-```
+~~~bash
+for mode in "" "--full"; do
+  python -m task3.hard $mode
+  python -m task3.hard --global-rank $mode
+  python -m task3.completion $mode
+  python -m task3.native_rate $mode
+  python -m task3.native_rate --control $mode
+  python -m task3.motif_rank $mode
+  python -m task3.residual_rank $mode
+  python -m task3.pulse_rank $mode
+  python -m task3.physiology $mode
+  python -m task3.activation_rank $mode
+  python -m task3.all_pairs $mode
+  python -m task3.cross_rank $mode
+done
+python -m task3.native_rate --profile
+python -m task3.completion --diagnose
+python -m task3.chase_experiment freeze
+python -m task3.chase_experiment evaluate
+python -m task3.chase_experiment refit
+python -m task3.chase_experiment verify --input-root data
+python -m task3.coupling
+python -m task3.pool_study
+python -m task3.chase_experiment verify --pooled --input-root data
+python -m unittest discover -s tests -p "test_*.py"
+~~~
 
-训练完成后按下列顺序计算诊断、校准、冻结、评估并打包。结果写入 `runs/task3/rank/`。波形缓存和逐条预测保留在本机。
+[开发与全量对照包](results/chase_study.pt)包含首轮 16 个分支。V5 及更早分支从本仓库已有权重加载。实验输出位于 `runs/task3/chase/`，原始数据、特征缓存和逐条预测不随仓库分发。单独复现迁移对照时需下载 Task 4 训练参考 FHR，并执行 `python -m task3.transfer --input-root data`。
 
-```bash
-python -m task3.label_process --profile
-python -m task3.label_process --context
-python -m task3.outside --diagnose
-python -m task3.rank_scores
-python -m task3.rank_experiment freeze
-python -m task3.rank_experiment evaluate
-python -m task3.rank_experiment refit
-python -m task3.rank_experiment report
-python -m task3.rank_direct
-python -m unittest discover -s tests -p "test_*.py" -v
-```
-
-往期记录见[第四版](V4.md)、[第三版](V3.md)、[第二版](V2.md)与[第一版及章程核对](V1.md#章程核对)。比赛要求以[赛事页面](https://www.codabench.org/competitions/18457/#/pages-tab)为准。
+历史记录见[第五版](V5.md)、[第四版](V4.md)、[第三版](V3.md)、[第二版](V2.md)与[第一版章程核对](V1.md#章程核对)。以[赛事页面](https://www.codabench.org/competitions/18457/#/pages-tab)最新说明为准。未提交 Codabench，未验收整队终评镜像。

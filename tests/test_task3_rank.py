@@ -77,21 +77,23 @@ class RankingTest(unittest.TestCase):
         self.assertTrue(r["promote"])
         for name, path in (
             ("eval", RESULTS / "rank_eval.pt"),
-            ("full", DEFAULT_MODEL),
+            ("full", DEFAULT_MODEL.with_name("task3_rank.pt")),
             ("study", RESULTS / "rank_study.pt"),
         ):
             self.assertEqual(digest(path), r["models"][name])
         archive = weights(RESULTS / "rank_study.pt")
         for tag in ("dev", "full"):
             self.assertEqual(set(archive[tag]), set(NEW))
-        model = RiskModel()
+        model = RiskModel(DEFAULT_MODEL.with_name("task3_rank.pt"))
         x = np.random.default_rng(97).normal(130, 6, (2, 4800)).astype(np.float32)
         x[1] = np.nan
         out = model.predict(x)
         self.assertEqual(out[1]["risk_probability"], model.prior)
         p = model.run(x[0])["risk_probability"]
         self.assertAlmostEqual(p, out[0]["risk_probability"], places=5)
-        neutral = RiskModel(operating_point="neutral").run(x[0])["risk_probability"]
+        neutral = RiskModel(
+            DEFAULT_MODEL.with_name("task3_rank.pt"), operating_point="neutral"
+        ).run(x[0])["risk_probability"]
         self.assertAlmostEqual(logit(p) - logit(neutral), 0.2, places=5)
         with self.assertRaises(ValueError):
             RiskModel(operating_point="adaptive")

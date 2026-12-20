@@ -11,14 +11,14 @@ from tempfile import TemporaryDirectory
 import torch
 
 from .data import read_probabilities, read_rows, read_wave
-from .ensemble import DEFAULT_MODEL, RiskModel
+from .ensemble import RiskModel
 
 
 def predict_manifest(
     manifest,
     input_root,
     output_root,
-    model=DEFAULT_MODEL,
+    model=None,
     device="cpu",
     batch_size=16,
     seg_root=None,
@@ -58,7 +58,7 @@ def main():
     parser.add_argument("--input-root", type=Path, default=Path("data"))
     parser.add_argument("--manifest", type=Path)
     parser.add_argument("--output-root", type=Path, default=Path("output"))
-    parser.add_argument("--model", type=Path, default=DEFAULT_MODEL)
+    parser.add_argument("--model", type=Path)
     parser.add_argument("--seg-root", type=Path)
     parser.add_argument("--operating-point", choices=("neutral", "balanced", "recall"))
     parser.add_argument("--direct", action="store_true", help="Use V5 single-view coefficients")
