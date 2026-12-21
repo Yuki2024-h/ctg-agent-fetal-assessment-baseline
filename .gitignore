@@ -6,3 +6,9 @@ output/
 runs/
 models/qwen/
 .pytest_cache/
+
+# V9 checkpoint files remain local to the training machine.
+/checkpoints/task3_marginal.pt
+/checkpoints/task3_minute.pt
+/task3/results/marginal_eval.pt
+/task3/results/minute_eval.pt

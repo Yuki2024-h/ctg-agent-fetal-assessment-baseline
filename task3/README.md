@@ -1,6 +1,8 @@
 # Task 3 单窗胎心率风险分类
 
-**单窗 AUROC 最高点估计 0.85130，相对官方公开权重本地重放提高 1.68%。** 相对提升 5% 需要 0.87910，提升 15% 需要 0.96282。两项目标均未达到。这里的数字来自公开训练数据上的开发实验，不能当作 Codabench 隐藏集成绩。
+**[V9 minute](V9.md) 单窗 AUROC 为 0.85263，相对官方公开权重本地重放提高 1.84%。** 相对提升 5% 需要 0.87910，提升 15% 需要 0.96282。两项目标均未达到。这里的数字来自公开训练数据上的开发实验，不能当作 Codabench 隐藏集成绩。
+
+**V9 只发布源码和汇总指标。** `minute` 和 `marginal` 需要[先在本地训练](V9.md#运行与复核)。下方 V9 推理和复核命令均假定已备好对应权重。现有默认入口 `chase` 及 `tangent` 可照常使用。
 
 输入为一条 20 分钟、4 Hz、4,800 点的 FHR。程序在本地调用公开网络，无须等待 Task 1、Task 2 的新模型。推理不读取 UC、相邻窗口、记录编号、记录顺序或标签作为特征。Task 4 保留上游流程。仅供竞赛研究。
 
@@ -17,9 +19,11 @@
 | [V7 future（探索）](results/future.json) | 0.84902 | 0.87432 | 0.77072 | 0.76149 | 602 | 651 | 2,043 |
 | [V7 joint（探索）](results/joint.json) | 0.84923 | 0.87446 | 0.76692 | 0.75808 | 617 | 654 | 2,040 |
 | [V7 gate（探索）](results/gate.json) | 0.85064 | 0.87699 | 0.76969 | 0.76605 | 651 | 580 | 2,045 |
-| [V8 horizon](horizon8.py) | 0.84992 | 0.87633 | **0.77118** | 0.76693 | 642 | 584 | 2,045 |
+| [V8 horizon](horizon8.py) | 0.84992 | 0.87633 | 0.77118 | 0.76693 | 642 | 584 | 2,045 |
 | [V8 transition](sequence8.py) | 0.85079 | 0.87711 | 0.77015 | 0.76642 | 649 | 580 | 2,046 |
-| [V8 tangent](tangent8.py) | **0.85130** | **0.87738** | 0.77110 | **0.76694** | 643 | 583 | **2,047** |
+| [V8 tangent](tangent8.py) | 0.85130 | 0.87738 | 0.77110 | 0.76694 | 643 | 583 | 2,047 |
+| [V9 marginal](marginal9.py) | 0.85180 | 0.87748 | 0.77362 | 0.76898 | 632 | 583 | 2,056 |
+| [V9 minute](minute9.py) | **0.85263** | **0.87833** | **0.77407** | **0.77084** | 642 | 564 | **2,059** |
 
 | 2,656 条低变异窗口 | AUROC | AP | F1 | 归一化 MCC | 漏判 | 误报 | 前 546 条命中 |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -27,14 +31,17 @@
 | V6 chase | 0.74756 | 0.61664 | 0.50465 | 0.67532 | 489 | 204 | 347 |
 | V6 pooled | 0.74831 | 0.61673 | 0.51173 | 0.67882 | 482 | 205 | 352 |
 | V7 deep | 0.74825 | 0.61675 | 0.51067 | 0.67826 | 483 | 205 | 353 |
-| V7 future | 0.75223 | 0.61809 | **0.53557** | **0.68235** | 443 | 249 | 353 |
+| V7 future | 0.75223 | 0.61809 | **0.53557** | 0.68235 | 443 | 249 | 353 |
 | V7 joint | 0.75226 | 0.61964 | 0.52575 | 0.67748 | 454 | 246 | 353 |
 | V7 gate | 0.75215 | 0.62239 | 0.51445 | 0.67864 | 477 | 212 | 353 |
 | V8 horizon | 0.75084 | 0.61955 | 0.51753 | 0.67960 | 473 | 215 | 352 |
 | V8 transition | 0.75253 | 0.62267 | 0.51481 | 0.67906 | 477 | 211 | 351 |
-| V8 tangent | **0.75332** | **0.62450** | 0.51690 | 0.68018 | 475 | 211 | **356** |
+| V8 tangent | 0.75332 | 0.62450 | 0.51690 | 0.68018 | 475 | 211 | 356 |
+| V9 marginal | 0.75457 | 0.62692 | 0.52867 | 0.68670 | 464 | 210 | 360 |
+| V9 minute | **0.75457** | **0.62819** | 0.52780 | **0.68759** | 467 | 204 | **366** |
 
-- **优先在新数据验证 [tangent](results/context8.json) 的排序能力**。同样的预警条数下，整体比官方多命中 32 条，低变异组多命中 19 条。与 gate 相比，整体多命中 2 条，AUROC 高 0.00066。V8 使用固定的 0.5 阈值与 +0.20 logit 偏移，三个候选均在查看过的同一留出集上比较，保留 chase 为默认模型。
+- **优先在新数据验证 [minute](results/transfer9.json)**。相对官方，前窗 AUROC 从 0.80558 提高到 0.82563。相同预警条数下，整体多命中 44 条，低变异组多命中 29 条。与 V8 相比，整体增量为 0.00133，前窗增量为 0.00214。校准组整体分数低于 V8，保留 chase 为默认模型。详见 [V9 训练与复核](V9.md)。
+- **V8 [tangent](results/context8.json)**。同样的预警条数下，整体比官方多命中 32 条，低变异组多命中 19 条。与 gate 相比，整体多命中 2 条，AUROC 高 0.00066。V8 使用固定的 0.5 阈值与 +0.20 logit 偏移，三个候选均在查看过的同一留出集上比较，保留 chase 为默认模型。
 - **V7 的 [gate](deep_gate.py)**。相比官方重放，在同样的 2,605 次预警下多命中 30 条，低变异组同样的 546 次预警下多命中 16 条。相比上一版最佳点估计 pooled，整体 AUROC 增加 0.00205。相对官方，AUROC 绝对差值为 +0.01341，按重叠组配对重抽的 95% 区间为 [0.00907, 0.01771]。相对 deep 的差值为 +0.00195，区间为 [0.00085, 0.00318]。该模型在多轮查看开发结果后设计，尚未通过独立集验证。
 - **希望减少模型依赖时可验证 `joint`**。这个单模型用一组线性系数读取三个预训练网络的局部特征。新增权重约 86 KB，需另备公开网络。它在查看各分支留出成绩后选出。与官方相比，整体 AUROC 差值为 +0.01200，按重叠组配对重抽 500 次的 95% 区间为 [0.00753, 0.01706]。低变异 F1 相对提升 17.14%，少漏判 103 条，也多误报 103 条。全体窗口归一化 MCC 低于官方。
 - **预先规定的选型流程选中 `deep`**。它在校准集五折分组交叉验证的 20 种组合中按整体 AUROC 入选。相比 V6 pooled，整体 AUROC 只增加 0.00011，差值区间为 [−0.00028, 0.00048]，小于预定发布门槛 0.0005。相较 deep，joint 的差值区间也跨零。保留 `chase` 为默认模型。
@@ -91,6 +98,7 @@
 按[主办方仓库](https://github.com/wenlizeng/ctg-agent-fetal-assessment-baseline)说明获取授权波形及真实权重，确认 Git LFS 指针已经替换。在仓库根目录运行。将清单路径替换为对应赛段清单。
 
 ~~~bash
+python -m ctg_baseline.run task3 --task3-model minute --device cpu --input-root data --manifest data/task3/manifests/train.csv --output-root output_minute
 python -m ctg_baseline.run task3 --task3-model tangent --device cpu --input-root data --manifest data/task3/manifests/train.csv --output-root output_tangent
 python -m ctg_baseline.run task3 --task3-model gate --device cpu --input-root data --manifest data/task3/manifests/train.csv --output-root output_gate
 python -m ctg_baseline.run task3 --task3-model joint --device cpu --input-root data --manifest data/task3/manifests/train.csv --output-root output_joint
@@ -109,6 +117,7 @@ python -m task3.prepare --input-root data --workers 4
 python -m task3.reference
 python -m task3.prepare_events
 python -m task3.research
+python -m task3.audit9 --input-root data
 python -m task3.deep_experiment verify --published --input-root data
 python -m task3.deep_compact --published --input-root data
 python -m task3.deep_compact --future --published --input-root data

@@ -8,6 +8,9 @@ It can run before teammates finish Tasks 1 and 2. Task 4 is unchanged.
 On a reused development split, [chase](task3/results/chase.json) reached AUROC 0.84830
 versus 0.83723 for the released checkpoint and 0.84457 for [V5](task3/V5.md).
 The public networks may have seen these records. These are local research scores.
+The [V9 single-window model](task3/V9.md) reached 0.85263 (+1.84%) and 0.82563 on early windows.
+V9 includes source and aggregate results. Generate its checkpoints locally before using `--task3-model minute`.
+Training uses paired windows to learn the missing risk distribution. Prediction uses only the supplied FHR.
 The [V8 single-window kernel](task3/V8.md) reached 0.85130 (+1.68%).
 Use `--task3-model tangent` with the deep, joint and future weights in the same folder.
 A separate training study reached 0.87983 with two overlapping windows. This uses 30 minutes of evidence

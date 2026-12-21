@@ -81,6 +81,16 @@ class RiskModel:
 
             self.gate = Tangent(state)
             state = self.gate.restore(Path(checkpoint).parent)
+        elif state["format"] == 9:
+            from .marginal9 import Marginal
+
+            self.gate = Marginal(state)
+            state = self.gate.restore(Path(checkpoint).parent)
+        elif state["format"] == 10:
+            from .minute9 import Minute
+
+            self.gate = Minute(state)
+            state = self.gate.restore(Path(checkpoint).parent)
         if direct:
             from .rank_direct import DIRECT, direct_state
             from .refine import read
@@ -116,6 +126,10 @@ class RiskModel:
                     *state["extension"]["experts"],
                     *state["extension"].get("deep", {}),
                 )
+                if self.events.student is not None:
+                    expected = (*expected, "marginal")
+                if self.events.minute is not None:
+                    expected = (*expected, "minute")
         if state["format"] not in (1, 2, 3) or tuple(state["branches"]) != expected:
             raise ValueError("Unsupported Task 3 checkpoint")
         self.ensemble = Ensemble(state["models"], device)

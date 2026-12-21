@@ -183,6 +183,20 @@ class WindowEvents(EventPredictors):
             from .deep_ensemble import Inference
 
             self.deep = Inference(state["deep"], device)
+        self.student = None
+        if "student" in state:
+            from .normal9 import Predictor
+
+            if self.deep is None or "task3_sha256" not in state:
+                raise ValueError("Conditional risk requires the frozen native encoder")
+            self.student = Predictor(state["student"])
+        self.minute = None
+        if "minute" in state:
+            from .minute9 import Predictor as TemporalReadout
+
+            if self.student is None:
+                raise ValueError("Minute readout requires the marginal model")
+            self.minute = TemporalReadout(state["minute"])
         self.segmenter = (
             self.deep.extractor.unet if self.deep else Task2Tool(device).model
         )
@@ -232,4 +246,12 @@ class WindowEvents(EventPredictors):
             logits = np.column_stack(
                 [logits, self.deep.predict(deep_maps, features, alignment)]
             )
+        if self.student is not None:
+            estimate = self.student.scores(
+                deep_maps, features, alignment, risk_logit(native_score)
+            )
+            logits = np.column_stack([logits, estimate])
+        if self.minute is not None:
+            score = self.minute.predict(deep_maps, alignment, risk_logit(native_score))
+            logits = np.column_stack([logits, score])
         return logits, alignment
