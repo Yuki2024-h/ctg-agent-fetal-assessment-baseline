@@ -1,7 +1,7 @@
 """多尺度基线模型在 Task4 标签上评测.
 
 用法:
-  python output/exp_multiscale_eval.py --ckpt <best.pt> --scales 600,120
+  python task2-training/eval/exp_multiscale_eval.py --ckpt <best.pt> --scales 600,120
 与 exp_variantA_eval_v2.py 同协议 (n=400 分层, 估计基线, 单遍推理).
 """
 import argparse
@@ -12,9 +12,9 @@ from pathlib import Path
 import numpy as np
 import torch
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(ROOT / "output"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from ctg_baseline.io import load_fetal_fhr, resolve_path
 from ctg_baseline.models.task2 import build_task2_model

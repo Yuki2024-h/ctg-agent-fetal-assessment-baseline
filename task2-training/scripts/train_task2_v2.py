@@ -3,9 +3,9 @@
 
 v1: train_task2.py (column 基线/单通道).
 用法:
-  python scripts/train_task2_v2.py --smoke     # 冒烟
-  python scripts/train_task2_v2.py --baseline-channel --baseline-source estimate   # 可部署双通道
-  python scripts/train_task2_v2.py --baseline-channel --baseline-source column     # 上限探测(旧 v1 行为)
+  python task2-training/scripts/train_task2_v2.py --smoke     # 冒烟
+  python task2-training/scripts/train_task2_v2.py --baseline-channel --baseline-source estimate   # 可部署双通道
+  python task2-training/scripts/train_task2_v2.py --baseline-channel --baseline-source column     # 上限探测(旧 v1 行为)
 """
 import argparse
 import csv
@@ -19,7 +19,7 @@ import torch
 import torch.nn.functional as F
 from torch.utils.data import DataLoader, Dataset
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from ctg_baseline.models.task2 import CombinedSegmentationLoss, build_task2_model

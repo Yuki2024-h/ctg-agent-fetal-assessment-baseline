@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from ctg_baseline.io import load_fetal_fhr, resolve_path
 from ctg_baseline.report import event_intervals

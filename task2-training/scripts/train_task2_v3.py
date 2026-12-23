@@ -4,9 +4,9 @@
 v2: 单尺度 (600s) 估计基线双通道.
 v3: 通道 = FHR + 每个尺度一个中值滤波基线通道, 尺度由 --baseline-scales 指定.
 用法:
-  python scripts/train_task2_v3.py --smoke --baseline-scales 600,120
-  python scripts/train_task2_v3.py --baseline-scales 600,120 --out output/task2_run_600_120
-  python scripts/train_task2_v3.py --baseline-scales ""            # 单通道 FHR
+  python task2-training/scripts/train_task2_v3.py --smoke --baseline-scales 600,120
+  python task2-training/scripts/train_task2_v3.py --baseline-scales 600,120 --out output/task2_run_600_120
+  python task2-training/scripts/train_task2_v3.py --baseline-scales ""            # 单通道 FHR
 """
 import argparse
 import csv
@@ -20,7 +20,7 @@ import torch
 import torch.nn.functional as F
 from torch.utils.data import DataLoader, Dataset
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from ctg_baseline.models.task2 import CombinedSegmentationLoss, build_task2_model

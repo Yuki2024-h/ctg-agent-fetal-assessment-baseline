@@ -2,10 +2,10 @@
 """Task2 (1D U-Net) 训练脚本: 分组切分 + 仓库同款 Dice+Focal 损失.
 
 用法:
-  python scripts/train_task2.py --smoke     # 冒烟: 少量数据跑 1 epoch, 验证管线
-  python scripts/train_task2.py             # 正式训练 (默认 40 epoch)
-  python scripts/train_task2.py --resume    # 从 out/last.pt 续训
-  python scripts/train_task2.py --baseline-channel  # 变体 A: FHR + baseline 双通道
+  python task2-training/scripts/train_task2.py --smoke     # 冒烟: 少量数据跑 1 epoch, 验证管线
+  python task2-training/scripts/train_task2.py             # 正式训练 (默认 40 epoch)
+  python task2-training/scripts/train_task2.py --resume    # 从 out/last.pt 续训
+  python task2-training/scripts/train_task2.py --baseline-channel  # 变体 A: FHR + baseline 双通道
 """
 import argparse
 import csv
@@ -19,7 +19,7 @@ import torch
 import torch.nn.functional as F
 from torch.utils.data import DataLoader, Dataset
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from ctg_baseline.models.task2 import CombinedSegmentationLoss, build_task2_model
