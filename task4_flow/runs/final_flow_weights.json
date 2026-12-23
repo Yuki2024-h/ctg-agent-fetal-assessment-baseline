@@ -1,0 +1,60 @@
+{
+  "NN_FLOW_ENS": {
+    "models": [
+      "inc_flow_phys",
+      "pat_flow_phys",
+      "spec_flow_phys",
+      "inc_flow_realft",
+      "pat_flow_realft",
+      "spec_flow_realft",
+      "rich4hz_flow_realft"
+    ],
+    "weights_mean": [
+      0.14285714285714285,
+      0.14285714285714285,
+      0.14285714285714285,
+      0.14285714285714285,
+      0.14285714285714285,
+      0.14285714285714285,
+      0.14285714285714285
+    ],
+    "alpha_mean": 1.0,
+    "b_nll_mean": 0.0,
+    "b_opt_mean": 0.0,
+    "note": "0-param equal-weight logit average (beat nested-fitted NLL/CAL05 on both AUC and F1/nMCC)"
+  },
+  "HYBRID_FLOW_ENS": {
+    "models": [
+      "inc_flow_realft",
+      "pat_flow_realft",
+      "spec_flow_realft",
+      "rich4hz_flow_realft",
+      "inc_flow_phys",
+      "pat_flow_phys",
+      "um_realboost__et_w25",
+      "um_realboost__rf_w25",
+      "um_realboost__lgb_w25",
+      "um_realboost__lr_rob_ro",
+      "ultra_macro__um_et_w12",
+      "macro_flow_realft__lr_rob"
+    ],
+    "weights_mean": [
+      0.08333333333333333,
+      0.08333333333333333,
+      0.08333333333333333,
+      0.08333333333333333,
+      0.08333333333333333,
+      0.08333333333333333,
+      0.08333333333333333,
+      0.08333333333333333,
+      0.08333333333333333,
+      0.08333333333333333,
+      0.08333333333333333,
+      0.08333333333333333
+    ],
+    "alpha_mean": 1.0,
+    "b_nll_mean": 0.0,
+    "b_opt_mean": 0.0,
+    "note": "0-param equal-weight logit average (beat nested-fitted NLL/CAL05 on both AUC and F1/nMCC)"
+  }
+}
