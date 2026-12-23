@@ -37,6 +37,12 @@ python -m ctg_baseline.run task3 --input-root data --manifest data/task3/manifes
 
 ## Update Notes
 
+**December 23, 2026 — Validation data and submission runner**
+
+Download the [Starting Kit](validation/kit/participant_local_validation_kit.zip) and [Public Data](validation/data/public_validation_signals.zip) from GitHub. The [validation guide](validation/README.md) explains how to connect your models and Agent, run the validation workflow and generate one `submission.zip` for all four tasks. The training data remain in [`data/`](data/).
+
+Submit your results under **Development Validation** on [Codabench](https://www.codabench.org/competitions/18457/). Each organization shares a limit of **3 submissions per day and 120 in total**. Participants without an organization have individual limits.
+
 **November 3, 2026** — Added parsing code and documentation for Task1 `.fetal` labels.
 
 - [ctg_baseline/io.py](ctg_baseline/io.py): Parsing code.
